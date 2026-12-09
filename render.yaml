@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: sierra-movil-pwa
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: CORS_ORIGIN
+        value: "*"
+      - key: VAPID_SUBJECT
+        value: mailto:soporte@sierramovil.mx
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
