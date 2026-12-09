@@ -1,0 +1,17 @@
+{
+  "name": "sierra-movil-pwa",
+  "version": "1.0.0",
+  "description": "Sierra Móvil — Aplicación Web Progresiva de movilidad para la Sierra Gorda de Querétaro",
+  "main": "server/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test tests/pwa.test.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "web-push": "^3.6.7"
+  }
+}
