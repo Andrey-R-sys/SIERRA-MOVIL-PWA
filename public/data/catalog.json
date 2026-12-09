@@ -1,0 +1,224 @@
+{
+  "stands": [
+    {
+      "id": "stand-xiris",
+      "name": "Base Taxis Mercado Municipal / Crucero Xiris",
+      "municipality": "Jalpan de Serra",
+      "locationName": "Fray Junípero Serra esq. Morelos",
+      "latitude": 21.21825,
+      "longitude": -99.47423,
+      "capacity": 6,
+      "activeTaxisCount": 3,
+      "phone": "4412960100"
+    },
+    {
+      "id": "stand-jardin",
+      "name": "Base Taxis Foráneos Jardín Principal",
+      "municipality": "Jalpan de Serra",
+      "locationName": "Costado Presidencia Municipal / Misión Centro",
+      "latitude": 21.21827,
+      "longitude": -99.47482,
+      "capacity": 8,
+      "activeTaxisCount": 4,
+      "phone": "4412960200"
+    },
+    {
+      "id": "stand-mercado",
+      "name": "Base Taxis Centro",
+      "municipality": "Jalpan de Serra",
+      "locationName": "Calle Juárez y Matamoros",
+      "latitude": 21.2182,
+      "longitude": -99.47398,
+      "capacity": 5,
+      "activeTaxisCount": 2,
+      "phone": "4412960300"
+    },
+    {
+      "id": "stand-arroyo-seco",
+      "name": "Sitio Plaza Principal Arroyo Seco",
+      "municipality": "Arroyo Seco",
+      "locationName": "Jardín Principal, Arroyo Seco, Qro.",
+      "latitude": 21.5469,
+      "longitude": -99.6889,
+      "capacity": 5,
+      "activeTaxisCount": 2,
+      "phone": "4878720100"
+    },
+    {
+      "id": "stand-pinal",
+      "name": "Base Taxis Pinal de Amoles",
+      "municipality": "Pinal de Amoles",
+      "locationName": "Carretera Federal 120 Km 139",
+      "latitude": 21.1355,
+      "longitude": -99.6264,
+      "capacity": 6,
+      "activeTaxisCount": 3,
+      "phone": "4412925040"
+    }
+  ],
+  "routes": [
+    {
+      "id": "ruta-jalpan-qro",
+      "name": "Jalpan de Serra — Santiago de Querétaro",
+      "operator": "Autobuses Vencedor / Primera Plus",
+      "category": "Autobús Foráneo",
+      "origin": "Parada Vencedor Jalpan Centro",
+      "destination": "Terminal de Autobuses Querétaro (TAQ)",
+      "schedule": "05:30, 07:00, 09:30, 12:00, 15:00, 18:00",
+      "duration": "3h 45min",
+      "fareMxn": 265,
+      "status": "EN_RUTA",
+      "stops": [
+        "Jalpan Centro",
+        "Pinal de Amoles",
+        "Vizarrón",
+        "Ezequiel Montes",
+        "Querétaro TAQ"
+      ],
+      "notes": "Ruta principal de conexión Sierra Gorda con la capital del estado."
+    },
+    {
+      "id": "ruta-jalpan-xilitla",
+      "name": "Jalpan de Serra — Xilitla, S.L.P.",
+      "operator": "Autobuses Vencedor",
+      "category": "Autobús Regional",
+      "origin": "Parada Vencedor Jalpan Centro",
+      "destination": "Centro de Xilitla",
+      "schedule": "06:30, 08:30, 11:00, 14:00, 17:30",
+      "duration": "1h 50min",
+      "fareMxn": 115,
+      "status": "EN_TERMINAL",
+      "stops": [
+        "Jalpan Centro",
+        "Landa de Matamoros",
+        "El Madroño",
+        "Xilitla"
+      ],
+      "notes": "Conexión directa hacia la Huasteca Potosina."
+    },
+    {
+      "id": "ruta-jalpan-rioverde",
+      "name": "Jalpan de Serra — Arroyo Seco — Rioverde",
+      "operator": "Autobuses Sierra Gorda",
+      "category": "Van / Autobús",
+      "origin": "Base Crucero Xiris, Jalpan",
+      "destination": "Central de Rioverde, S.L.P.",
+      "schedule": "06:00, 08:00, 10:30, 13:30, 16:30",
+      "duration": "2h 10min",
+      "fareMxn": 130,
+      "status": "PROXIMA_SALIDA",
+      "stops": [
+        "Jalpan",
+        "Concá",
+        "Arroyo Seco",
+        "Rioverde"
+      ],
+      "notes": "Paso por Balneario Concá y cabecera municipal de Arroyo Seco."
+    },
+    {
+      "id": "ruta-qroride-local",
+      "name": "Circuito Jalpan — Tancoyol — Valle Verde",
+      "operator": "QroVan / Qroride Comunitario",
+      "category": "Camioneta Colectiva",
+      "origin": "Mercado Municipal de Jalpan",
+      "destination": "Valle Verde",
+      "schedule": "Cada 45 min (07:00 a 19:00)",
+      "duration": "1h 15min",
+      "fareMxn": 55,
+      "status": "EN_RUTA",
+      "stops": [
+        "Jalpan Mercado",
+        "Tancoyol",
+        "Valle Verde"
+      ],
+      "notes": "Servicio colectivo comunitario con tarifa regulada IQT."
+    }
+  ],
+  "drivers": [
+    {
+      "id": "taxi-042",
+      "type": "TAXI",
+      "driverName": "Don Roberto Trejo",
+      "unitNumber": "042",
+      "plates": "A-492-TGA",
+      "baseSite": "Base Taxis Crucero Xiris (Jalpan)",
+      "municipality": "Jalpan de Serra",
+      "phone": "4412960111",
+      "whatsapp": "524412960111",
+      "status": "DISPONIBLE",
+      "rating": 4.95,
+      "totalTrips": 1420,
+      "vehicleModel": "Nissan Versa 2023 (Blanco/Rojo Oficial)",
+      "iqtVerified": true,
+      "notes": "Disponible para viajes locales y comunidades."
+    },
+    {
+      "id": "taxi-018",
+      "type": "TAXI",
+      "driverName": "Juan Pablo Rubio",
+      "unitNumber": "018",
+      "plates": "A-118-TGB",
+      "baseSite": "Base Taxis Jardín Principal",
+      "municipality": "Jalpan de Serra",
+      "phone": "4412960222",
+      "whatsapp": "524412960222",
+      "status": "DISPONIBLE",
+      "rating": 4.88,
+      "totalTrips": 980,
+      "vehicleModel": "Chevrolet Aveo 2022",
+      "iqtVerified": true,
+      "notes": "Servicio local y viajes a Pinal o Landa."
+    },
+    {
+      "id": "taxi-095",
+      "type": "TAXI",
+      "driverName": "Miguel Ángel Castillo",
+      "unitNumber": "095",
+      "plates": "A-395-TGC",
+      "baseSite": "Base Taxis Crucero Xiris",
+      "municipality": "Jalpan de Serra",
+      "phone": "4412960333",
+      "whatsapp": "524412960333",
+      "status": "OCUPADO",
+      "rating": 4.92,
+      "totalTrips": 1850,
+      "vehicleModel": "Nissan March 2024",
+      "iqtVerified": true,
+      "notes": "En viaje hacia Hospital General de Jalpan."
+    },
+    {
+      "id": "taxi-031",
+      "type": "TAXI",
+      "driverName": "Carlos Mendoza G.",
+      "unitNumber": "031",
+      "plates": "A-231-TGA",
+      "baseSite": "Base Taxis Mercado Municipal",
+      "municipality": "Arroyo Seco",
+      "phone": "4412960444",
+      "whatsapp": "524412960444",
+      "status": "DISPONIBLE",
+      "rating": 4.79,
+      "totalTrips": 640,
+      "vehicleModel": "Nissan V-Drive 2023",
+      "iqtVerified": true,
+      "notes": "Disponible para viajes foráneos a Landa, Arroyo Seco y Xilitla."
+    },
+    {
+      "id": "qro-driver-01",
+      "type": "QRORIDE",
+      "driverName": "Adrián Balderas Nieves",
+      "unitNumber": "Van-08",
+      "plates": "UKZ-941-F",
+      "baseSite": "QROride Base Centro Jalpan",
+      "municipality": "Pinal de Amoles",
+      "phone": "4412960666",
+      "whatsapp": "524412960666",
+      "status": "DISPONIBLE",
+      "rating": 4.96,
+      "totalTrips": 2100,
+      "vehicleModel": "Toyota Hiace 2023",
+      "iqtVerified": true,
+      "notes": "Viajes compartidos programados Sierra Gorda — Querétaro."
+    }
+  ]
+}
