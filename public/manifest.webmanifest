@@ -1,0 +1,26 @@
+{
+  "name": "Sierra Móvil — Movilidad Sierra Gorda",
+  "short_name": "Sierra Móvil",
+  "description": "Aplicación Web Progresiva de movilidad, bases de taxi, rutas y directorio de choferes en la Sierra Gorda de Querétaro.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#0f3d2e",
+  "background_color": "#0f3d2e",
+  "lang": "es-MX",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
