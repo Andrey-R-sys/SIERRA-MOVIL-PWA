@@ -47,6 +47,7 @@ async function record(id, title, action) {
   console.log(`APROBADO ${id}: ${title}`);
 }
 async function shot(name, target = page) {
+  if (name !== 'E00_splash.png') await target.locator('#splash-screen').waitFor({ state: 'hidden' });
   await target.screenshot({ path: path.join(output, name), fullPage: true });
   results.screenshots.push(name);
 }
