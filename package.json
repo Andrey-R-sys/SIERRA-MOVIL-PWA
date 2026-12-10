@@ -1,6 +1,6 @@
 {
   "name": "sierra-movil-pwa",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Sierra Móvil — Aplicación Web Progresiva de movilidad para la Sierra Gorda de Querétaro",
   "main": "server/index.js",
   "type": "module",

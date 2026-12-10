@@ -3,6 +3,7 @@ services:
     name: sierra-movil-pwa
     runtime: node
     plan: free
+    region: oregon
     branch: codex/pwa-entrega
     buildCommand: npm ci --omit=dev
     startCommand: npm start
@@ -17,10 +18,17 @@ services:
       - key: NODE_VERSION
         value: "24.15.0"
       - key: DATABASE_URL
-        sync: false
+        fromDatabase:
+          name: sierra-movil-datos
+          property: connectionString
       - key: VAPID_SUBJECT
-        value: mailto:soporte@sierramovil.mx
-      - key: VAPID_PUBLIC_KEY
-        sync: false
-      - key: VAPID_PRIVATE_KEY
-        sync: false
+        value: "https://josecruzgg.github.io/SIERRA-MOVIL-PWA/"
+      - key: PWA_TEST_TOKEN
+        generateValue: true
+
+databases:
+  - name: sierra-movil-datos
+    plan: free
+    region: oregon
+    databaseName: sierra_movil
+    ipAllowList: []

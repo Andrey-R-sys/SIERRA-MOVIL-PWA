@@ -1,6 +1,6 @@
 importScripts('./config.js', './connection.js', './db.js');
 
-const CACHE_VERSION = 'v1.2.0';
+const CACHE_VERSION = 'v1.2.1';
 const STATIC_CACHE = `sierra-static-${CACHE_VERSION}`;
 const DATA_CACHE = `sierra-data-${CACHE_VERSION}`;
 
@@ -9,6 +9,7 @@ const APP_SHELL = [
   './index.html',
   './offline.html',
   './styles.css',
+  './theme.js',
   './db.js',
   './app.js',
   './config.js',

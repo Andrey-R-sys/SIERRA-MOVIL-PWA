@@ -12,3 +12,60 @@ label{display:block;color:#475569;font-size:12px;font-weight:650;margin-bottom:7
 @media(max-width:720px){.home-grid,.driver-grid,.routes-grid{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr;gap:0}.topbar{margin:14px 16px 0;padding:11px 16px}.container{padding:24px 16px 100px}.page-heading{padding-bottom:22px}h1{font-size:29px}.page-heading>p{font-size:15px}.home-grid{gap:0}.hero,.install-card{padding:24px}.hero h2{font-size:30px}.card{padding:22px}.nav-tab{flex-direction:column;gap:3px;font-size:11px;min-height:59px}.nav-tabs{bottom:max(10px,env(safe-area-inset-bottom));padding:6px;border-radius:24px}.nav-tab svg{width:23px;height:23px}.demo-label{display:none}.driver-top{gap:12px}.driver-info h3{font-size:17px}.rating{font-size:11px}.avatar{width:52px;height:52px}.driver-place{font-size:12px}.map-controls{left:16px;right:16px;top:86px}.map-filter{padding:11px 13px;font-size:12px;gap:6px}.filter-pills{gap:6px}.search-card input{font-size:14px}.search-card{padding-left:14px}.map-actions{right:16px;bottom:135px}body[data-view=unidades] .topbar{left:16px;right:16px;margin-top:14px;padding:11px 15px}.map-location{left:16px;bottom:108px}.route-heading{gap:12px}.route-code{font-size:11px}.brand{font-size:19px}.info-note{padding:16px}.section-label{font-size:10px;letter-spacing:.4px}.section-label .text-button{font-size:11px}}
 .topbar .brand{display:flex;align-items:center;gap:9px}.brand img{width:32px;height:32px}.map-filter:focus-visible{outline-offset:-3px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* T09 · Preferencia visual en el frontend, con fondo de arranque fijo en el manifiesto. */
+html[data-theme=dark] {
+  color-scheme: dark;
+  --bg: #0f172a;
+  --surface: #172336;
+  --primary: #5eead4;
+  --primary-light: #163f40;
+  --accent: #334155;
+  --text: #f1f5f9;
+  --muted: #cbd5e1;
+  --border: #43546c;
+  --inset: #202f43;
+  --action: #0f766e;
+}
+
+[data-theme=dark] :is(.topbar, .card, .driver-card, .btn-outline, .nav-tabs, .search-card,
+  .map-filter, .map-fab, .map-detail, .map-location #manual-geo-box, dialog) {
+  background: var(--surface);
+  color: var(--text);
+}
+
+[data-theme=dark] .hero { background: var(--primary-light); }
+[data-theme=dark] :is(.feature-icon, .detail-close, .dialog-close) {
+  background: var(--inset);
+  color: var(--text);
+}
+[data-theme=dark] :is(.demo-note, label) { color: var(--muted); }
+[data-theme=dark] :is(.status-pill, .avatar) { background: var(--primary-light); }
+[data-theme=dark] :is(.status-pill.offline, .banner-offline, .banner-update, .badge-warn, .rating) {
+  background: #442c1e;
+  color: #fed7aa;
+}
+[data-theme=dark] :is(.btn-primary, .map-filter.selected, .route-code) {
+  background: var(--action);
+  color: #fff;
+}
+[data-theme=dark] :is(.nav-tab.active, .map-fab[aria-pressed=true], #btn-theme[aria-pressed=true]) {
+  background: var(--primary-light);
+  color: var(--text);
+}
+[data-theme=dark] :is(.badge, .directory-search, .itinerary, .map-filter span,
+  .map-location .badge, input, select, textarea) {
+  background: var(--inset);
+  color: var(--text);
+}
+[data-theme=dark] :is(.directory-search, .search-card) input { background: transparent; }
+[data-theme=dark] .map-filter.selected span { background: #ffffff30; }
+[data-theme=dark] .map-location .badge-warn { background: #442c1e; color: #fed7aa; }
+[data-theme=dark] .map-location .badge-ok { background: var(--primary-light); color: var(--primary); }
+[data-theme=dark] .driver-actions { border-color: var(--border); }
+[data-theme=dark] .info-note { background: #17334c; border-color: #365f80; color: #bae6fd; }
+[data-theme=dark] .info-note p { color: #bae6fd; }
+[data-theme=dark] .splash-screen > span { color: #64748b; }
+[data-theme=dark] .splash-mark { background: #e5f3f1; color: #0f766e; }
+
+#theme-status { margin: 10px 0 0; }

@@ -34,8 +34,9 @@ test('C3, C4, C8, C9, C10: Service Worker incluye caché, sync, actualización y
 });
 
 test('C5, C8, C10: Servidor SSR hidratado, Background Sync sin duplicados y Push VAPID', async () => {
-  const app = await createApp({ databasePath: ':memory:' });
-  const server = app.listen(0);
+  const app = await createApp({ databaseUrl: '', databasePath: ':memory:' });
+  const server = app.listen(0, '127.0.0.1');
+  await new Promise(resolve => server.once('listening', resolve));
   const { port } = server.address();
   const base = `http://127.0.0.1:${port}`;
 

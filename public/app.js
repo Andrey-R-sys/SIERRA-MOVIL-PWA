@@ -320,6 +320,8 @@
   });
 
   // --- C10: Push Notifications ---
+  let pushTestToken;
+
   function urlBase64ToUint8Array(base64String) {
     const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
     const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
@@ -328,7 +330,7 @@
   }
 
   $('btn-push').addEventListener('click', async () => {
-    if (!('Notification' in window) || !swRegistration) {
+    if (!('Notification' in window) || !('PushManager' in window) || !swRegistration) {
       $('push-status').textContent = 'Este navegador no soporta notificaciones Push.';
       return;
     }
@@ -343,11 +345,13 @@
         userVisibleOnly: true,
         applicationServerKey: urlBase64ToUint8Array(publicKey)
       });
-      await api.json('/api/push/subscribe', {
+      const { testToken } = await api.json('/api/push/subscribe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(subscription)
       });
+      if (typeof testToken !== 'string' || !testToken) throw new Error('No se recibió autorización para probar las alertas.');
+      pushTestToken = testToken;
       $('push-status').textContent = 'Alertas Push de Sierra Móvil activadas.';
       $('btn-push-test').classList.remove('hidden');
     } catch (err) {
@@ -358,11 +362,12 @@
   $('btn-push-test').addEventListener('click', async () => {
     try {
     const subscription = await swRegistration.pushManager.getSubscription();
+      if (!subscription || !pushTestToken) throw new Error('Activa las alertas antes de enviar una prueba.');
     const result = await api.json('/api/push/send', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + pushTestToken },
       body: JSON.stringify({
-        subscriptionEndpoint: subscription?.endpoint
+          subscriptionEndpoint: subscription.endpoint
       })
     });
     $('push-status').textContent = result.sent ? 'Alerta enviada al servicio Push de este dispositivo.' : 'No se entregó ninguna alerta.';
@@ -372,7 +377,17 @@
   // --- C3 & C9: Registro y actualización del Service Worker ---
   async function registerSW() {
     if (!('serviceWorker' in navigator)) return;
-    const alreadyControlled = Boolean(navigator.serviceWorker.controller);
+    let previousController = navigator.serviceWorker.controller;
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      const currentController = navigator.serviceWorker.controller;
+      const replaced = previousController && currentController && currentController !== previousController;
+      previousController = currentController;
+      if (replaced && !refreshing) {
+        refreshing = true;
+        window.location.reload();
+      }
+    });
     swRegistration = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
 
     if (swRegistration.waiting) {
@@ -397,13 +412,6 @@
       }
     });
 
-    let refreshing = false;
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (alreadyControlled && !refreshing) {
-        refreshing = true;
-        window.location.reload();
-      }
-    });
   }
 
   $('btn-update-sw').addEventListener('click', () => {

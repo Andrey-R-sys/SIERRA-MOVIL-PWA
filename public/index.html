@@ -9,6 +9,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <script src="./theme.js"></script>
   <link rel="stylesheet" href="./vendor/leaflet/leaflet.css" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
@@ -25,7 +26,14 @@
         <article class="card install-card"><span class="eyebrow">SIEMPRE CONTIGO</span><h2>Sierra Móvil en tu teléfono</h2><p>Instálala y consulta la información guardada incluso cuando pierdas la señal.</p><div class="actions"><button id="btn-install" class="btn btn-primary hidden" type="button"><span data-icon="download"></span> Instalar Sierra Móvil</button><button id="btn-install-help" class="btn btn-outline" type="button">Cómo instalar</button></div><hr /><button id="btn-push" class="btn btn-outline" type="button"><span data-icon="bell"></span> Activar alertas</button><button id="btn-push-test" class="btn btn-outline hidden" type="button">Probar alerta Push</button><p id="push-status" class="muted" role="status"></p><p id="service-status" class="muted" role="status"></p></article>
       </div>
       <div class="grid settings-grid">
-        <article class="card"><h3>Tu municipio</h3><label for="pref-municipality">Mostrar transporte en</label><select id="pref-municipality"><option value="ALL">Toda la Sierra Gorda</option><option>Jalpan de Serra</option><option>Arroyo Seco</option><option>Pinal de Amoles</option></select><p id="pref-saved-msg" class="muted"></p></article>
+        <article class="card">
+          <h3>Preferencias</h3>
+          <label for="pref-municipality">Mostrar transporte en</label>
+          <select id="pref-municipality"><option value="ALL">Toda la Sierra Gorda</option><option>Jalpan de Serra</option><option>Arroyo Seco</option><option>Pinal de Amoles</option></select>
+          <p id="pref-saved-msg" class="muted"></p>
+          <button id="btn-theme" class="btn btn-outline" type="button" aria-pressed="false">Tema oscuro</button>
+          <p id="theme-status" class="muted" role="status" hidden></p>
+        </article>
         <article class="card"><h3>Mis rutas favoritas</h3><div id="favorites-list" class="muted">Aún no has guardado rutas favoritas.</div></article>
         <article class="card"><h3>Solicitudes pendientes</h3><p id="sync-status" class="muted">Sin solicitudes pendientes por sincronizar.</p><button id="btn-force-sync" class="btn btn-outline" type="button">Sincronizar pendientes ahora</button></article>
       </div>
