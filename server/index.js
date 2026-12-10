@@ -38,7 +38,7 @@ export async function createApp(options = {}) {
     process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY
       ? { publicKey: process.env.VAPID_PUBLIC_KEY, privateKey: process.env.VAPID_PRIVATE_KEY }
       : (await store.get('settings', 'vapid')) || webpush.generateVAPIDKeys();
-  await store.put('settings', 'vapid', vapidKeys);
+  if (!process.env.VAPID_PRIVATE_KEY) await store.put('settings', 'vapid', vapidKeys);
 
   webpush.setVapidDetails(
     process.env.VAPID_SUBJECT || 'mailto:soporte@sierramovil.mx',

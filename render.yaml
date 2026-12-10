@@ -3,13 +3,21 @@ services:
     name: sierra-movil-pwa
     runtime: node
     plan: free
-    buildCommand: npm install
+    branch: codex/pwa-entrega
+    buildCommand: npm ci --omit=dev
     startCommand: npm start
+    healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
         value: production
       - key: CORS_ORIGIN
-        value: "*"
+        value: "https://josecruzgg.github.io"
+      - key: PUBLIC_APP_URL
+        value: "https://josecruzgg.github.io/SIERRA-MOVIL-PWA/"
+      - key: NODE_VERSION
+        value: "24.15.0"
+      - key: DATABASE_URL
+        sync: false
       - key: VAPID_SUBJECT
         value: mailto:soporte@sierramovil.mx
       - key: VAPID_PUBLIC_KEY

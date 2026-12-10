@@ -11,6 +11,10 @@
 
   const $ = (id) => document.getElementById(id);
   const api = window.SierraConnection;
+  if (!api.configured) {
+    $('btn-push').disabled = true;
+    $('service-status').textContent = 'Consultas disponibles. Las fichas de ruta, los envíos y las alertas se habilitarán al conectar el servicio.';
+  }
   const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 
   // --- C6: Splash ---
@@ -197,7 +201,7 @@
             ${(r.itineraries || []).map(it => `<div class="itinerary"><strong>${escapeHtml(it.departureTime)} hrs</strong><span class="badge">${escapeHtml(it.busNumber)}</span><p>Chofer: ${escapeHtml(it.driverName)} · ${it.estimatedDurationMinutes} min</p></div>`).join('')}
             <p class="muted">Tarifa de ejemplo: $${Number(r.fareMxn)} MXN</p>
             <div class="actions">
-              <a class="btn btn-primary btn-sm" href="${api.url('/ficha/' + encodeURIComponent(r.id))}">Ver ficha de ruta</a>
+              ${api.configured ? `<a class="btn btn-primary btn-sm" href="${api.url('/ficha/' + encodeURIComponent(r.id))}">Ver ficha de ruta</a>` : '<span class="badge">Ficha pendiente de conectar el servicio</span>'}
               <button class="btn btn-outline btn-sm fav-btn" data-id="${r.id}" data-name="${escapeHtml(r.name)}" type="button">
                 ${isFav ? 'Quitar favorito' : 'Guardar favorito'}
               </button>
@@ -241,7 +245,7 @@
   async function renderFavorites() {
     const favs = await window.SierraDB.getFavorites();
     $('favorites-list').innerHTML = favs.length
-      ? `<ul style="margin:0; padding-left:1.1rem;">${favs.map((f) => `<li><a href="${api.url('/ficha/' + encodeURIComponent(f.id))}">${escapeHtml(f.name)}</a></li>`).join('')}</ul>`
+      ? `<ul style="margin:0; padding-left:1.1rem;">${favs.map((f) => `<li>${api.configured ? `<a href="${api.url('/ficha/' + encodeURIComponent(f.id))}">${escapeHtml(f.name)}</a>` : escapeHtml(f.name)}</li>`).join('')}</ul>`
       : 'Aún no has guardado rutas o choferes favoritos.';
   }
 

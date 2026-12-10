@@ -48,7 +48,7 @@ async function record(id, title, action) {
 }
 async function shot(name, target = page) {
   if (name !== 'E00_splash.png') await target.locator('#splash-screen').waitFor({ state: 'hidden' });
-  await target.screenshot({ path: path.join(output, name), fullPage: true });
+  await target.screenshot({ path: path.join(output, name), fullPage: false });
   results.screenshots.push(name);
 }
 try {
@@ -87,6 +87,7 @@ try {
     await page.waitForFunction(() => document.querySelector('#favorites-list a'));
     assert.equal(await page.locator('#pref-municipality').inputValue(), 'Pinal de Amoles');
     results.storage = await page.evaluate(async () => ({ favorites: await SierraDB.getFavorites(), catalogPresent: Boolean(await SierraDB.getCatalog('main')), municipality: localStorage.getItem('sierra_municipality_filter') }));
+    await page.locator('#favorites-list').scrollIntoViewIfNeeded();
     await shot('E04_persistencia.png');
   });
   await record('E04', 'GPS denegado muestra alternativa manual funcional', async () => {

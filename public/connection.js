@@ -6,6 +6,7 @@
   }
   global.SierraConnection = {
     origin,
+    configured: Boolean(configured) || !global.location.hostname.endsWith('.github.io'),
     url: (pathname) => new URL(pathname, origin).href,
     async json(pathname, options = {}) {
       const response = await fetch(new URL(pathname, origin), { ...options, signal: AbortSignal.timeout(15000) });

@@ -7,20 +7,25 @@ import pg from 'pg';
 export async function openStore({ databaseUrl, databasePath = 'data/sierra.sqlite' } = {}) {
   let pool;
   let db;
-  if (databaseUrl) pool = new pg.Pool({ connectionString: databaseUrl, max: 3 });
+  if (databaseUrl) {
+    pool = new pg.Pool({ connectionString: databaseUrl, max: 3 });
+    await pool.query('CREATE SCHEMA IF NOT EXISTS sierra_pwa');
+  }
   else {
     if (databasePath !== ':memory:') mkdirSync(path.dirname(databasePath), { recursive: true });
     db = new DatabaseSync(databasePath);
     db.exec('PRAGMA busy_timeout = 5000; PRAGMA journal_mode = WAL;');
   }
   async function query(sql, params = []) {
-    if (pool) return (await pool.query(sql, params)).rows;
+    if (pool) return (await pool.query(sql.replaceAll('sierra_pwa_store', 'sierra_pwa.store'), params)).rows;
     return db.prepare(sql.replace(/\$\d+/g, '?')).all(...params);
   }
   await query(`CREATE TABLE IF NOT EXISTS sierra_pwa_store (
     collection TEXT NOT NULL, key TEXT NOT NULL, payload TEXT NOT NULL,
     PRIMARY KEY (collection, key)
   )`);
+  // El esquema privado no se expone por la API pública de Supabase.
+  if (pool) await pool.query('ALTER TABLE sierra_pwa.store ENABLE ROW LEVEL SECURITY');
   return {
     kind: pool ? 'postgresql' : 'sqlite',
     async get(collection, key) {

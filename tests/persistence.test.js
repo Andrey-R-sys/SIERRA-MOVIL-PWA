@@ -4,6 +4,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createApp } from '../server/index.js';
+import pg from 'pg';
 
 async function serve(options = {}) {
   const app = await createApp({ databasePath: ':memory:', ...options });
@@ -97,5 +98,23 @@ test('C5: ficha SSR válida sin ejecutar JavaScript y 404 para rutas inexistente
     assert.equal((await fetch(server.url + '/ficha/no-existe')).status, 404);
     const key = await fetch(server.url + '/api/push/public-key').then(r => r.json());
     assert.deepEqual(Object.keys(key), ['publicKey']);
+  } finally { await server.close(); }
+});
+
+test('C8 PostgreSQL: deduplicación persistente, concurrencia y esquema privado', { skip: !process.env.TEST_DATABASE_URL }, async () => {
+  const options = { databaseUrl: process.env.TEST_DATABASE_URL };
+  let server = await serve(options);
+  const payload = { ...request, idempotencyKey: 'postgresql-' + crypto.randomUUID() };
+  try {
+    const results = await Promise.all(Array.from({ length: 10 }, () => post(server, '/api/sync/requests', payload)));
+    assert.equal(results.filter(r => r.status === 201).length, 1);
+    await server.close(); server = await serve(options);
+    assert.equal((await (await post(server, '/api/sync/requests', payload)).json()).deduplicated, true);
+    assert.equal(server.app.locals.store.kind, 'postgresql');
+    const pool = new pg.Pool({ connectionString: process.env.TEST_DATABASE_URL });
+    try {
+      const { rows } = await pool.query("SELECT c.relrowsecurity FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='sierra_pwa' AND c.relname='store'");
+      assert.equal(rows[0].relrowsecurity, true);
+    } finally { await pool.end(); }
   } finally { await server.close(); }
 });
