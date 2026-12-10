@@ -1,6 +1,6 @@
-importScripts('./db.js');
+importScripts('./config.js', './connection.js', './db.js');
 
-const CACHE_VERSION = 'v1.0.0';
+const CACHE_VERSION = 'v1.2.0';
 const STATIC_CACHE = `sierra-static-${CACHE_VERSION}`;
 const DATA_CACHE = `sierra-data-${CACHE_VERSION}`;
 
@@ -11,6 +11,11 @@ const APP_SHELL = [
   './styles.css',
   './db.js',
   './app.js',
+  './config.js',
+  './connection.js',
+  './map.js',
+  './vendor/leaflet/leaflet.js',
+  './vendor/leaflet/leaflet.css',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -28,7 +33,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((key) => key !== STATIC_CACHE && key !== DATA_CACHE)
+          .filter((key) => /^sierra-(static|data)-/.test(key) && key !== STATIC_CACHE && key !== DATA_CACHE)
           .map((key) => caches.delete(key))
       )
     ).then(() => self.clients.claim())
@@ -41,23 +46,33 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
+  const isLocal = url.origin === self.location.origin;
+  const isBackend = url.origin === self.SierraConnection.origin;
+  if (!isLocal && !isBackend) return;
+  if (isLocal && url.pathname.endsWith('/config.js')) {
+    event.respondWith(fetch(request).catch(() => caches.match(request)));
+    return;
+  }
 
   // Network First para API y fichas SSR
-  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/ficha/')) {
+  if ((isBackend && url.pathname === '/api/catalog') || (isLocal && url.pathname.startsWith('/ficha/'))) {
     event.respondWith(
-      fetch(request)
-        .then((response) => {
+      fetch(request, { signal: AbortSignal.timeout(8000) })
+        .then(async (response) => {
+          if (!response.ok) throw new Error('Servicio no disponible');
           if (response.ok) {
             const copy = response.clone();
-            caches.open(DATA_CACHE).then((cache) => cache.put(request, copy));
+            await (await caches.open(DATA_CACHE)).put(request, copy);
           }
           return response;
         })
-        .catch(() => caches.match(request).then((cached) => cached || caches.match('./offline.html')))
+        .catch(async () => (await caches.match(request)) || (request.mode === 'navigate'
+          ? caches.match('./offline.html')
+          : new Response(JSON.stringify({ error: 'Sin catálogo en caché' }), { status: 503, headers: { 'Content-Type': 'application/json' } })))
     );
     return;
   }
+  if (!isLocal || url.pathname.startsWith('/api/')) return;
 
   // Navegación SPA: Network First con fallback a App Shell cacheado y offline.html
   if (request.mode === 'navigate') {
@@ -94,10 +109,11 @@ async function flushSyncQueue() {
   const queue = await self.SierraDB.getSyncQueue();
   for (const item of queue) {
     try {
-      const res = await fetch('/api/sync/requests', {
+      const res = await fetch(self.SierraConnection.url('/api/sync/requests'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(item)
+        body: JSON.stringify(item),
+        signal: AbortSignal.timeout(15000)
       });
       if (res.ok) {
         await self.SierraDB.removeSyncItem(item.idempotencyKey);
@@ -109,6 +125,8 @@ async function flushSyncQueue() {
   const remaining = await self.SierraDB.getSyncQueue();
   const clients = await self.clients.matchAll({ includeUncontrolled: true });
   clients.forEach((client) => client.postMessage({ type: 'SYNC_COMPLETED', pending: remaining.length }));
+  // Rechazar waitUntil permite que el navegador reprograme el evento fallido.
+  if (remaining.length) throw new Error('Quedan solicitudes pendientes; reintentar sincronización.');
 }
 
 self.addEventListener('sync', (event) => {

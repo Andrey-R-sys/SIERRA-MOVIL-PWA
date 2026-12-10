@@ -10,6 +10,8 @@
   let swRegistration = null;
 
   const $ = (id) => document.getElementById(id);
+  const api = window.SierraConnection;
+  const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 
   // --- C6: Splash ---
   window.addEventListener('DOMContentLoaded', () => {
@@ -24,12 +26,16 @@
     });
     const target = $(`view-${viewName}`);
     if (target) target.classList.add('active');
+    document.body.dataset.view = viewName;
+    if (viewName === 'unidades') window.SierraMap.show();
+    window.scrollTo(0, 0);
     localStorage.setItem(PREF_TAB_KEY, viewName);
   }
 
   document.querySelectorAll('.nav-tab').forEach((btn) => {
     btn.addEventListener('click', () => switchView(btn.dataset.view));
   });
+  document.querySelectorAll('[data-open-view]').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.openView)));
 
   // --- C3: Estado de red ---
   function updateNetworkUI() {
@@ -94,6 +100,7 @@
   function applyManualLocation() {
     const [lat, lon] = $('manual-location').value.split(',').map(Number);
     userCoords = { latitude: lat, longitude: lon, source: 'manual' };
+    window.SierraMap.locate(userCoords);
     $('geo-status').textContent = 'Ubicación manual activa';
     $('geo-status').className = 'badge badge-warn';
     renderStands();
@@ -115,6 +122,7 @@
           longitude: pos.coords.longitude,
           source: 'gps'
         };
+        window.SierraMap.locate(userCoords);
         $('manual-geo-box').classList.add('hidden');
         $('geo-status').textContent = `GPS activo (${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)})`;
         $('geo-status').className = 'badge badge-ok';
@@ -132,23 +140,24 @@
   // --- C4 & C7: Carga de catálogo (API -> JSON estático -> IndexedDB) ---
   async function loadCatalog() {
     try {
-      const res = await fetch('/api/catalog');
+      const res = await fetch(api.url('/api/catalog'), { signal: AbortSignal.timeout(15000) });
       if (!res.ok) throw new Error('API no disponible');
       catalog = await res.json();
       await window.SierraDB.saveCatalog('main', catalog);
     } catch {
-      try {
+      $('service-status').textContent = 'Catálogo disponible. Los envíos quedarán pendientes hasta conectar con el servicio.';
+      const cached = await window.SierraDB.getCatalog('main');
+      if (cached) catalog = cached;
+      else {
         const res = await fetch('./data/catalog.json');
-        if (res.ok) {
-          catalog = await res.json();
-          await window.SierraDB.saveCatalog('main', catalog);
-        }
-      } catch {
-        const cached = await window.SierraDB.getCatalog('main');
-        if (cached) catalog = cached;
+        if (!res.ok) throw new Error('No hay catálogo guardado. Abre la app con conexión una primera vez.');
+        catalog = await res.json();
+        await window.SierraDB.saveCatalog('main', catalog);
       }
     }
     renderAll();
+    window.SierraMap.update(catalog);
+    if (document.body.dataset.view === 'unidades') window.SierraMap.show();
   }
 
   function filterByMunicipality(items) {
@@ -183,14 +192,13 @@
       .map((r) => {
         const isFav = favIds.has(r.id);
         return `
-          <article class="card">
-            <span class="badge">${r.category}</span>
-            <h3>${r.name}</h3>
-            <p class="muted">${r.operator} · Tarifa: <strong>$${r.fareMxn} MXN</strong> · ${r.duration}</p>
-            <p class="muted">Salidas: ${r.schedule}</p>
-            <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
-              <a class="btn btn-primary btn-sm" href="/ficha/${r.id}">Ver Ficha SSR</a>
-              <button class="btn btn-outline btn-sm fav-btn" data-id="${r.id}" data-name="${r.name}" type="button">
+          <article class="card route-card">
+            <div class="route-heading"><span class="route-code" style="background:${r.routeColor}">${escapeHtml(r.routeCode)}</span><div><h2>${escapeHtml(r.operator)}</h2><p>${escapeHtml(r.name)}</p></div></div>
+            ${(r.itineraries || []).map(it => `<div class="itinerary"><strong>${escapeHtml(it.departureTime)} hrs</strong><span class="badge">${escapeHtml(it.busNumber)}</span><p>Chofer: ${escapeHtml(it.driverName)} · ${it.estimatedDurationMinutes} min</p></div>`).join('')}
+            <p class="muted">Tarifa de ejemplo: $${Number(r.fareMxn)} MXN</p>
+            <div class="actions">
+              <a class="btn btn-primary btn-sm" href="${api.url('/ficha/' + encodeURIComponent(r.id))}">Ver ficha de ruta</a>
+              <button class="btn btn-outline btn-sm fav-btn" data-id="${r.id}" data-name="${escapeHtml(r.name)}" type="button">
                 ${isFav ? 'Quitar favorito' : 'Guardar favorito'}
               </button>
             </div>
@@ -208,29 +216,32 @@
   }
 
   function renderDrivers() {
-    const list = filterByMunicipality(catalog.drivers || []);
+    const search = $('driver-search').value.trim().toLocaleLowerCase('es');
+    const list = filterByMunicipality(catalog.drivers || []).filter(d => `${d.driverName} ${d.unitNumber} ${d.phone}`.toLocaleLowerCase('es').includes(search));
     $('drivers-list').innerHTML = list
       .map(
         (d) => `
-        <article class="card">
-          <span class="badge ${d.status === 'DISPONIBLE' ? 'badge-ok' : 'badge-warn'}">${d.status}</span>
-          <h3>${d.driverName} (Unidad ${d.unitNumber})</h3>
-          <p class="muted">${d.vehicleModel} · Placas: ${d.plates}</p>
-          <p class="muted">${d.baseSite} · ${d.municipality}</p>
-          <p class="muted">Calificación: ★ ${d.rating} · ${d.iqtVerified ? 'Concesión IQT verificada' : 'En revisión'}</p>
-          <div style="display:flex; gap:0.5rem;">
-            <a class="btn btn-primary btn-sm" href="tel:${d.phone}">Llamar</a>
-            <a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="https://wa.me/${d.whatsapp}">WhatsApp</a>
-          </div>
+        <article class="driver-card">
+          <div class="driver-top"><div class="avatar">${escapeHtml(d.driverName.split(' ').slice(0,2).map(n => n[0]).join(''))}${d.driverPhoto ? `<img src="${escapeHtml(d.driverPhoto)}" alt="" loading="lazy" onerror="this.remove()" />` : ''}</div><div class="driver-info"><h3>${escapeHtml(d.driverName)}<span class="online-dot"></span></h3><div class="driver-tags"><span class="badge">${d.type === 'QRORIDE' ? 'Qroride' : 'Taxi local'}</span><span class="badge badge-ok">${escapeHtml(d.status)}</span></div><p>Unidad #${escapeHtml(d.unitNumber)}</p></div><span class="rating">★ ${Number(d.rating).toFixed(1)}</span></div>
+          <p class="driver-place">${SierraIcons.icon('pin')}${escapeHtml(d.baseSite)}</p>
+          <div class="driver-actions"><a class="btn btn-primary" href="tel:${escapeHtml(d.phone)}">${SierraIcons.icon('phone')} Llamar</a><button type="button" class="text-button driver-profile-btn" data-driver="${escapeHtml(d.id)}">Ver perfil ${SierraIcons.icon('arrow')}</button></div>
         </article>`
       )
       .join('');
+    document.querySelectorAll('.driver-profile-btn').forEach(button => button.addEventListener('click', () => {
+      const driver = catalog.drivers.find(d => d.id === button.dataset.driver);
+      $('profile-content').innerHTML = `<div class="avatar profile-avatar">${escapeHtml(driver.driverName.split(' ').slice(0,2).map(n => n[0]).join(''))}</div><h2 id="profile-title">${escapeHtml(driver.driverName)}</h2><p>${escapeHtml(driver.vehicleModel)}</p><p>Unidad #${escapeHtml(driver.unitNumber)} · ${escapeHtml(driver.plates)}</p><p>${escapeHtml(driver.baseSite)}</p><span class="badge">Perfil de demostración del proyecto original</span><div class="actions"><a class="btn btn-primary" href="tel:${escapeHtml(driver.phone)}">Llamar</a><button id="locate-driver" class="btn btn-outline" type="button">Ver en mapa</button></div>`;
+      $('driver-profile').showModal();
+      $('locate-driver').addEventListener('click', () => { $('driver-profile').close(); switchView('unidades'); SierraMap.focus(driver); });
+    }));
   }
+  $('driver-search').addEventListener('input', renderDrivers);
+  $('driver-profile').querySelector('.dialog-close').addEventListener('click', () => $('driver-profile').close());
 
   async function renderFavorites() {
     const favs = await window.SierraDB.getFavorites();
     $('favorites-list').innerHTML = favs.length
-      ? `<ul style="margin:0; padding-left:1.1rem;">${favs.map((f) => `<li><a href="/ficha/${f.id}">${f.name}</a></li>`).join('')}</ul>`
+      ? `<ul style="margin:0; padding-left:1.1rem;">${favs.map((f) => `<li><a href="${api.url('/ficha/' + encodeURIComponent(f.id))}">${escapeHtml(f.name)}</a></li>`).join('')}</ul>`
       : 'Aún no has guardado rutas o choferes favoritos.';
   }
 
@@ -251,34 +262,36 @@
   }
 
   async function syncPendingRequests() {
-    if (swRegistration && 'sync' in swRegistration) {
-      try {
-        await swRegistration.sync.register('sync-sierra-requests');
-        return;
-      } catch {
-        // Fallback directo si SyncManager no está disponible
-      }
-    }
     const queue = await window.SierraDB.getSyncQueue();
     for (const item of queue) {
       try {
-        const res = await fetch('/api/sync/requests', {
+        const res = await fetch(api.url('/api/sync/requests'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(item)
+          body: JSON.stringify(item),
+          signal: AbortSignal.timeout(15000)
         });
         if (res.ok) await window.SierraDB.removeSyncItem(item.idempotencyKey);
       } catch {
         break;
       }
     }
+    const remaining = await window.SierraDB.getSyncQueue();
+    if (remaining.length && swRegistration && 'sync' in swRegistration) {
+      try { await swRegistration.sync.register('sync-sierra-requests'); } catch { /* Se conserva la cola y el botón manual. */ }
+    }
     await refreshSyncStatus();
+    return remaining.length;
   }
 
   $('btn-force-sync').addEventListener('click', syncPendingRequests);
 
   $('ride-form').addEventListener('submit', async (e) => {
     e.preventDefault();
+    const button = e.target.querySelector('button[type="submit"]');
+    button.disabled = true;
+    $('ride-form-msg').textContent = 'Guardando solicitud...';
+    try {
     const idempotencyKey = crypto.randomUUID ? crypto.randomUUID() : `req-${Date.now()}-${Math.random().toString(36).slice(2)}`;
     const entry = {
       idempotencyKey,
@@ -288,18 +301,18 @@
       notes: $('ride-notes').value.trim(),
       createdAt: new Date().toISOString()
     };
+    if (![entry.passenger, entry.origin, entry.destination].every(Boolean)) throw new Error('Completa nombre, origen y destino.');
 
     await window.SierraDB.enqueueSync(entry);
     e.target.reset();
     await refreshSyncStatus();
 
-    if (navigator.onLine) {
-      await syncPendingRequests();
-      $('ride-form-msg').textContent = `Solicitud enviada y sincronizada (ID: ${idempotencyKey.slice(0, 8)}).`;
-    } else {
-      await syncPendingRequests();
-      $('ride-form-msg').textContent = `Sin conexión: guardada en IndexedDB (ID: ${idempotencyKey.slice(0, 8)}). Se enviará automáticamente al volver la señal.`;
-    }
+    const pending = await syncPendingRequests();
+    $('ride-form-msg').textContent = pending
+      ? `Solicitud guardada en este dispositivo (ID: ${idempotencyKey.slice(0, 8)}). Pendiente de envío; se reintentará al recuperar el servicio.`
+      : `Solicitud sincronizada (ID: ${idempotencyKey.slice(0, 8)}).`;
+    } catch (error) { $('ride-form-msg').textContent = `No se pudo guardar: ${error.message}`; }
+    finally { button.disabled = false; }
   });
 
   // --- C10: Push Notifications ---
@@ -321,12 +334,12 @@
       return;
     }
     try {
-      const { publicKey } = await fetch('/api/push/public-key').then((r) => r.json());
-      const subscription = await swRegistration.pushManager.subscribe({
+      const { publicKey } = await api.json('/api/push/public-key');
+      const subscription = await swRegistration.pushManager.getSubscription() || await swRegistration.pushManager.subscribe({
         userVisibleOnly: true,
         applicationServerKey: urlBase64ToUint8Array(publicKey)
       });
-      await fetch('/api/push/subscribe', {
+      await api.json('/api/push/subscribe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(subscription)
@@ -339,20 +352,24 @@
   });
 
   $('btn-push-test').addEventListener('click', async () => {
-    await fetch('/api/push/send', {
+    try {
+    const subscription = await swRegistration.pushManager.getSubscription();
+    const result = await api.json('/api/push/send', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        title: 'Sierra Móvil — Aviso de Ruta',
-        body: 'Próxima salida Jalpan — Querétaro desde Parada Vencedor Centro.'
+        subscriptionEndpoint: subscription?.endpoint
       })
     });
+    $('push-status').textContent = result.sent ? 'Alerta enviada al servicio Push de este dispositivo.' : 'No se entregó ninguna alerta.';
+    } catch (error) { $('push-status').textContent = `No se pudo enviar: ${error.message}`; }
   });
 
   // --- C3 & C9: Registro y actualización del Service Worker ---
   async function registerSW() {
     if (!('serviceWorker' in navigator)) return;
-    swRegistration = await navigator.serviceWorker.register('./sw.js');
+    const alreadyControlled = Boolean(navigator.serviceWorker.controller);
+    swRegistration = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
 
     if (swRegistration.waiting) {
       waitingWorker = swRegistration.waiting;
@@ -378,7 +395,7 @@
 
     let refreshing = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (!refreshing) {
+      if (alreadyControlled && !refreshing) {
         refreshing = true;
         window.location.reload();
       }
@@ -392,6 +409,6 @@
   // --- Inicialización ---
   const savedTab = localStorage.getItem(PREF_TAB_KEY);
   if (savedTab && $(`view-${savedTab}`)) switchView(savedTab);
-  registerSW();
-  loadCatalog();
+  registerSW().catch(error => { $('service-status').textContent = `No se pudo activar el modo sin conexión: ${error.message}`; });
+  loadCatalog().catch(error => { $('service-status').textContent = error.message; });
 })();

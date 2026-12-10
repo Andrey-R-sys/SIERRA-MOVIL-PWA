@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import cors from 'cors';
 import webpush from 'web-push';
+import { openStore } from './store.js';
 import { TAXI_STANDS, SCHEDULED_ROUTES, DRIVERS_DIRECTORY } from './data.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -16,21 +17,28 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
-export function createApp() {
+export async function createApp(options = {}) {
+  if (process.env.NODE_ENV === 'production' && (!process.env.DATABASE_URL || !process.env.VAPID_PUBLIC_KEY || !process.env.VAPID_PRIVATE_KEY)) {
+    throw new Error('Producción requiere DATABASE_URL y ambas claves VAPID en variables privadas.');
+  }
+  const store = await openStore({ databaseUrl: process.env.DATABASE_URL, databasePath: process.env.DATABASE_PATH, ...options });
   const app = express();
+  app.locals.store = store;
+  app.disable('x-powered-by');
   app.use(cors({ origin: process.env.CORS_ORIGIN || '*' }));
-  app.use(express.json());
+  app.use(express.json({ limit: '16kb' }));
+  app.use((_req, res, next) => { res.setHeader('X-Content-Type-Options', 'nosniff'); next(); });
+  app.get(['/sw.js', '/config.js'], (_req, res, next) => { res.setHeader('Cache-Control', 'no-cache'); next(); });
   app.use(express.static(PUBLIC_DIR));
 
   // Almacén en memoria para sincronización idempotente (C8) y suscripciones Push (C10)
-  const syncedRequests = new Map();
-  const pushSubscriptions = new Map();
 
   // Claves VAPID desde variables de entorno o generadas en memoria (nunca hardcodeadas)
   const vapidKeys =
     process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY
       ? { publicKey: process.env.VAPID_PUBLIC_KEY, privateKey: process.env.VAPID_PRIVATE_KEY }
-      : webpush.generateVAPIDKeys();
+      : (await store.get('settings', 'vapid')) || webpush.generateVAPIDKeys();
+  await store.put('settings', 'vapid', vapidKeys);
 
   webpush.setVapidDetails(
     process.env.VAPID_SUBJECT || 'mailto:soporte@sierramovil.mx',
@@ -39,7 +47,7 @@ export function createApp() {
   );
 
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, app: 'Sierra Móvil PWA', timestamp: new Date().toISOString() });
+    res.json({ ok: true, app: 'Sierra Móvil PWA', version: '1.2.0', storage: store.kind, timestamp: new Date().toISOString() });
   });
 
   app.get('/api/catalog', (_req, res) => {
@@ -53,13 +61,14 @@ export function createApp() {
       return res.status(404).send('<h1>Ruta no encontrada</h1><a href="/">Volver a Sierra Móvil</a>');
     }
     const safeJson = JSON.stringify(route).replace(/</g, '\\u003c');
+    const appUrl = process.env.PUBLIC_APP_URL || '/';
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.send(`<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f3d2e" />
+  <meta name="theme-color" content="#0f766e" />
   <title>${escapeHtml(route.name)} — Ficha SSR | Sierra Móvil</title>
   <link rel="stylesheet" href="/styles.css" />
 </head>
@@ -69,7 +78,7 @@ export function createApp() {
       <img src="/icons/icon-192.png" alt="Sierra Móvil" />
       <span>Sierra Móvil · Ficha SSR</span>
     </div>
-    <a class="btn btn-accent btn-sm" href="/">Volver al inicio</a>
+    <a class="btn btn-accent btn-sm" href="${escapeHtml(appUrl)}">Volver al inicio</a>
   </header>
   <main class="container">
     <article class="card">
@@ -91,6 +100,7 @@ export function createApp() {
     </article>
   </main>
   <script>window.__INITIAL_DATA__ = ${safeJson};</script>
+  <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(console.error);</script>
   <script src="/db.js"></script>
   <script>
     (async () => {
@@ -115,18 +125,12 @@ export function createApp() {
   });
 
   // C8: Background Sync idempotente (sin duplicados)
-  app.post('/api/sync/requests', (req, res) => {
+  app.post('/api/sync/requests', async (req, res) => {
     const { idempotencyKey, passenger, origin, destination, notes, createdAt } = req.body || {};
-    if (!idempotencyKey || !passenger || !origin || !destination) {
+    if (!/^[a-zA-Z0-9_-]{8,100}$/.test(idempotencyKey || '') ||
+      ![passenger, origin, destination].every(value => typeof value === 'string' && value.trim() && value.length <= 200) ||
+      (notes !== undefined && (typeof notes !== 'string' || notes.length > 1000))) {
       return res.status(400).json({ ok: false, error: 'Faltan campos requeridos o idempotencyKey.' });
-    }
-    if (syncedRequests.has(idempotencyKey)) {
-      return res.status(200).json({
-        ok: true,
-        deduplicated: true,
-        item: syncedRequests.get(idempotencyKey),
-        total: syncedRequests.size
-      });
     }
     const record = {
       idempotencyKey,
@@ -137,12 +141,12 @@ export function createApp() {
       createdAt: createdAt || new Date().toISOString(),
       syncedAt: new Date().toISOString()
     };
-    syncedRequests.set(idempotencyKey, record);
-    return res.status(201).json({ ok: true, deduplicated: false, item: record, total: syncedRequests.size });
+    const inserted = await store.insert('requests', idempotencyKey, record);
+    return res.status(inserted ? 201 : 200).json({ ok: true, deduplicated: !inserted, idempotencyKey, total: (await store.all('requests')).length });
   });
 
-  app.get('/api/sync/requests', (_req, res) => {
-    res.json({ items: Array.from(syncedRequests.values()) });
+  app.get('/api/sync/requests', async (_req, res) => {
+    res.json({ total: (await store.all('requests')).length });
   });
 
   // C10: Push Notifications
@@ -150,29 +154,35 @@ export function createApp() {
     res.json({ publicKey: vapidKeys.publicKey });
   });
 
-  app.post('/api/push/subscribe', (req, res) => {
+  app.post('/api/push/subscribe', async (req, res) => {
     const sub = req.body;
-    if (!sub?.endpoint) return res.status(400).json({ ok: false, error: 'Suscripción inválida.' });
-    pushSubscriptions.set(sub.endpoint, sub);
-    res.status(201).json({ ok: true, subscribers: pushSubscriptions.size });
+    let endpoint;
+    try { endpoint = new URL(sub?.endpoint); } catch { /* validación abajo */ }
+    const validHost = endpoint && (endpoint.hostname === 'fcm.googleapis.com' || endpoint.hostname === 'web.push.apple.com' || endpoint.hostname.endsWith('.push.apple.com') || endpoint.hostname.endsWith('.push.services.mozilla.com'));
+    if (endpoint?.protocol !== 'https:' || !validHost || !sub?.keys?.p256dh || !sub?.keys?.auth) return res.status(400).json({ ok: false, error: 'Suscripción inválida.' });
+    await store.put('subscriptions', sub.endpoint, sub);
+    res.status(201).json({ ok: true });
   });
 
   app.post('/api/push/send', async (req, res) => {
+    const sub = typeof req.body?.subscriptionEndpoint === 'string' && await store.get('subscriptions', req.body.subscriptionEndpoint);
+    if (!sub) return res.status(400).json({ ok: false, error: 'Activa las alertas en este dispositivo antes de probarlas.' });
     const payload = JSON.stringify({
-      title: req.body?.title || 'Sierra Móvil — Aviso de Ruta',
-      body: req.body?.body || 'Tu unidad en Sierra Gorda está próxima a salir.',
+      title: 'Sierra Móvil — Aviso de Ruta',
+      body: 'Próxima salida Jalpan — Querétaro. Consulta los horarios de Sierra Móvil.',
       url: '/'
     });
-    let sent = 0;
-    for (const [endpoint, sub] of pushSubscriptions.entries()) {
-      try {
-        await webpush.sendNotification(sub, payload);
-        sent++;
-      } catch {
-        pushSubscriptions.delete(endpoint);
-      }
+    try {
+      await (options.sendNotification || webpush.sendNotification.bind(webpush))(sub, payload);
+      return res.json({ ok: true, sent: 1 });
+    } catch (error) {
+      if (error.statusCode === 404 || error.statusCode === 410) await store.delete('subscriptions', sub.endpoint);
+      return res.status(502).json({ ok: false, error: 'El proveedor Push no entregó el mensaje; puedes reintentar.' });
     }
-    res.json({ ok: true, sent, activeSubscribers: pushSubscriptions.size });
+  });
+
+  app.use((error, _req, res, _next) => {
+    res.status(error.status === 400 ? 400 : 500).json({ ok: false, error: 'No se pudo procesar la solicitud.' });
   });
 
   return app;
@@ -180,7 +190,7 @@ export function createApp() {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const port = Number(process.env.PORT || 3000);
-  const app = createApp();
+  const app = await createApp();
   app.listen(port, () => {
     console.log(`Sierra Móvil PWA escuchando en http://localhost:${port}`);
   });

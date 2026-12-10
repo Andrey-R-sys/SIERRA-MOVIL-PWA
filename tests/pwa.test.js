@@ -13,8 +13,8 @@ test('C2: Manifiesto instalable válido y color de Splash igual al fondo', () =>
   const css = fs.readFileSync(path.join(ROOT, 'public/styles.css'), 'utf8');
 
   assert.equal(manifest.display, 'standalone');
-  assert.equal(manifest.background_color, '#0f3d2e');
-  assert.ok(css.includes('.splash-screen') && css.includes('#0f3d2e'));
+  assert.equal(manifest.background_color, '#f8fafc');
+  assert.ok(css.includes('.splash-screen') && css.includes('background:' + manifest.background_color));
 
   const sizes = manifest.icons.map((i) => i.sizes);
   assert.ok(sizes.includes('192x192'));
@@ -34,7 +34,7 @@ test('C3, C4, C8, C9, C10: Service Worker incluye caché, sync, actualización y
 });
 
 test('C5, C8, C10: Servidor SSR hidratado, Background Sync sin duplicados y Push VAPID', async () => {
-  const app = createApp();
+  const app = await createApp({ databasePath: ':memory:' });
   const server = app.listen(0);
   const { port } = server.address();
   const base = `http://127.0.0.1:${port}`;
@@ -44,7 +44,7 @@ test('C5, C8, C10: Servidor SSR hidratado, Background Sync sin duplicados y Push
     const fichaRes = await fetch(`${base}/ficha/ruta-jalpan-qro`);
     assert.equal(fichaRes.status, 200);
     const html = await fichaRes.text();
-    assert.ok(html.includes('Jalpan de Serra — Santiago de Querétaro'));
+    assert.ok(html.includes('Jalpan de Serra - Santiago de Querétaro'));
     assert.ok(html.includes('window.__INITIAL_DATA__'));
     assert.ok(html.includes('SierraDB.toggleFavorite'));
 
@@ -77,6 +77,7 @@ test('C5, C8, C10: Servidor SSR hidratado, Background Sync sin duplicados y Push
     const keyRes = await fetch(`${base}/api/push/public-key`).then((r) => r.json());
     assert.ok(typeof keyRes.publicKey === 'string' && keyRes.publicKey.length > 20);
   } finally {
-    server.close();
+    await new Promise(resolve => server.close(resolve));
+    await app.locals.store.close();
   }
 });

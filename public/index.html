@@ -1,157 +1,52 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-MX">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f3d2e" />
-  <meta name="description" content="Sierra Móvil — Movilidad, rutas, bases de taxi y directorio de choferes en la Sierra Gorda de Querétaro." />
-  <title>Sierra Móvil — PWA Sierra Gorda</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="description" content="Sierra Móvil: mapa de transporte, choferes y horarios de la Sierra Gorda, también sin conexión." />
+  <title>Sierra Móvil</title>
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="icon" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./vendor/leaflet/leaflet.css" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
-<body>
-  <!-- C6: Splash con el mismo color de fondo (#0f3d2e) que manifest.webmanifest -->
-  <div id="splash-screen" class="splash-screen" role="status" aria-label="Cargando Sierra Móvil">
-    <img src="./icons/icon-192.png" alt="Logo Sierra Móvil" />
-    <strong>Sierra Móvil</strong>
-    <span class="muted" style="color:#d1fae5;">Movilidad Sierra Gorda · Querétaro</span>
-  </div>
-
-  <!-- C1: App Shell persistente -->
-  <header class="topbar">
-    <div class="brand">
-      <img src="./icons/icon-192.png" alt="Sierra Móvil" />
-      <span>Sierra Móvil</span>
-    </div>
-    <span id="net-status" class="status-pill">En línea</span>
-  </header>
-
-  <!-- C9: Aviso de nueva versión del Service Worker -->
-  <div id="update-banner" class="banner banner-update hidden" role="alert">
-    <span>Nueva versión de Sierra Móvil disponible.</span>
-    <button id="btn-update-sw" class="btn btn-primary btn-sm" type="button">Actualizar ahora</button>
-  </div>
-
-  <!-- C3: Aviso de modo offline -->
-  <div id="offline-banner" class="banner banner-offline hidden" role="status">
-    <span>Sin conexión. Mostrando datos guardados en caché local e IndexedDB.</span>
-  </div>
-
-  <nav class="nav-tabs" aria-label="Navegación principal">
-    <button class="nav-tab active" data-view="home" type="button">Inicio</button>
-    <button class="nav-tab" data-view="unidades" type="button">Bases y GPS</button>
-    <button class="nav-tab" data-view="rutas" type="button">Rutas y Horarios</button>
-    <button class="nav-tab" data-view="choferes" type="button">Choferes y Qroride</button>
-  </nav>
-
+<body data-view="home">
+  <div id="splash-screen" class="splash-screen" role="status" aria-label="Cargando Sierra Móvil"><div class="splash-mark" data-icon="map"></div><strong>Sierra Móvil</strong><span>Tu conexión con la Sierra Gorda</span></div>
+  <header class="topbar"><button class="brand" type="button" data-open-view="home" aria-label="Sierra Móvil, ir al inicio">Sierra Móvil</button><div class="brand-meta"><span class="demo-label">Demostración</span><span id="net-status" class="status-pill">En línea</span></div></header>
+  <div id="update-banner" class="banner banner-update hidden" role="alert"><span>Nueva versión de Sierra Móvil disponible.</span><button id="btn-update-sw" class="btn btn-primary btn-sm" type="button">Actualizar ahora</button></div>
+  <div id="offline-banner" class="banner banner-offline hidden" role="status">Sin conexión. Tus rutas, favoritos y solicitudes siguen disponibles.</div>
   <main id="app-content" class="container">
-    <!-- HOME (C6) -->
     <section id="view-home" class="view active">
-      <div class="card hero">
-        <h1>Movilidad en la Sierra Gorda</h1>
-        <p>Consulta bases de taxi, horarios de autobuses regionales y choferes verificados en Jalpan de Serra, Arroyo Seco y Pinal de Amoles, incluso sin señal en carretera.</p>
-        <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
-          <button id="btn-install" class="btn btn-accent hidden" type="button">Instalar Sierra Móvil</button>
-          <button id="btn-install-help" class="btn btn-outline" style="color:#fff; border-color:rgba(255,255,255,0.4);" type="button">Cómo instalar</button>
-          <button id="btn-push" class="btn btn-outline" style="color:#fff; border-color:rgba(255,255,255,0.4);" type="button">Activar alertas Push</button>
-          <button id="btn-push-test" class="btn btn-outline hidden" style="color:#fff; border-color:rgba(255,255,255,0.4);" type="button">Probar alerta Push</button>
-        </div>
-        <p id="push-status" class="muted" style="color:#d1fae5; margin-top:0.5rem; margin-bottom:0;"></p>
+      <div class="page-heading"><span class="eyebrow">SIERRA GORDA · QUERÉTARO</span><h1>Muévete por la Sierra.</h1><p>Tu mapa, tus choferes y tus horarios.<br />La misma Sierra Móvil, ahora también en la web.</p></div>
+      <div class="home-grid">
+        <article class="card hero"><span class="feature-icon" data-icon="map"></span><h2>Tu próximo destino,<br />más cerca.</h2><p>Explora las bases de taxi y los recorridos de Jalpan, Pinal de Amoles y la Sierra Gorda.</p><button type="button" class="btn btn-primary" data-open-view="unidades">Explorar el mapa <span data-icon="arrow"></span></button><p class="demo-note">Catálogo de demostración del proyecto original. No representa disponibilidad ni reservas reales.</p></article>
+        <article class="card install-card"><span class="eyebrow">SIEMPRE CONTIGO</span><h2>Sierra Móvil en tu teléfono</h2><p>Instálala y consulta la información guardada incluso cuando pierdas la señal.</p><div class="actions"><button id="btn-install" class="btn btn-primary hidden" type="button"><span data-icon="download"></span> Instalar Sierra Móvil</button><button id="btn-install-help" class="btn btn-outline" type="button">Cómo instalar</button></div><hr /><button id="btn-push" class="btn btn-outline" type="button"><span data-icon="bell"></span> Activar alertas</button><button id="btn-push-test" class="btn btn-outline hidden" type="button">Probar alerta Push</button><p id="push-status" class="muted" role="status"></p><p id="service-status" class="muted" role="status"></p></article>
       </div>
-
-      <div class="grid">
-        <div class="card">
-          <h3>Municipio de interés</h3>
-          <label for="pref-municipality">Filtro predeterminado (localStorage)</label>
-          <select id="pref-municipality">
-            <option value="ALL">Toda la Sierra Gorda</option>
-            <option value="Jalpan de Serra">Jalpan de Serra</option>
-            <option value="Arroyo Seco">Arroyo Seco</option>
-            <option value="Pinal de Amoles">Pinal de Amoles</option>
-          </select>
-          <p class="muted" id="pref-saved-msg"></p>
-        </div>
-
-        <div class="card">
-          <h3>Favoritos guardados (IndexedDB)</h3>
-          <div id="favorites-list" class="muted">Aún no has guardado rutas o choferes favoritos.</div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3>Estado de sincronización offline (C8)</h3>
-        <p id="sync-status" class="muted">Sin solicitudes pendientes por sincronizar.</p>
-        <button id="btn-force-sync" class="btn btn-outline btn-sm" type="button">Sincronizar pendientes ahora</button>
+      <div class="grid settings-grid">
+        <article class="card"><h3>Tu municipio</h3><label for="pref-municipality">Mostrar transporte en</label><select id="pref-municipality"><option value="ALL">Toda la Sierra Gorda</option><option>Jalpan de Serra</option><option>Arroyo Seco</option><option>Pinal de Amoles</option></select><p id="pref-saved-msg" class="muted"></p></article>
+        <article class="card"><h3>Mis rutas favoritas</h3><div id="favorites-list" class="muted">Aún no has guardado rutas favoritas.</div></article>
+        <article class="card"><h3>Solicitudes pendientes</h3><p id="sync-status" class="muted">Sin solicitudes pendientes por sincronizar.</p><button id="btn-force-sync" class="btn btn-outline" type="button">Sincronizar pendientes ahora</button></article>
       </div>
     </section>
-
-    <!-- VISTA CSR 1: BASES DE TAXI Y GPS (C5 + C11) -->
-    <section id="view-unidades" class="view">
-      <div class="card">
-        <h2>Bases de Taxi y Ubicación (C11)</h2>
-        <p class="muted">Calcula la distancia desde tu ubicación física (GPS). Si niegas el permiso o no hay GPS, usa el selector manual alternativo.</p>
-        <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center; margin-bottom:0.75rem;">
-          <button id="btn-geo" class="btn btn-primary btn-sm" type="button">Detectar mi ubicación GPS</button>
-          <span id="geo-status" class="badge">Sin consultar</span>
-        </div>
-
-        <div id="manual-geo-box" class="hidden">
-          <label for="manual-location">Alternativa manual (sin permiso GPS):</label>
-          <select id="manual-location">
-            <option value="21.2173,-99.4708">Jalpan de Serra — Plaza Principal</option>
-            <option value="21.21825,-99.47423">Jalpan — Crucero Xiris</option>
-            <option value="21.5469,-99.6889">Arroyo Seco — Jardín Principal</option>
-            <option value="21.1355,-99.6264">Pinal de Amoles — Centro</option>
-          </select>
-        </div>
-      </div>
-      <div id="stands-list" class="grid"></div>
+    <section id="view-unidades" class="view map-page" aria-label="Mapa de transporte de Sierra Móvil">
+      <div id="transport-map" class="map-surface" aria-label="Mapa interactivo de Jalpan de Serra"></div>
+      <div class="map-controls"><div class="search-card"><span data-icon="search"></span><label class="sr-only" for="map-search">Buscar transporte o destino</label><input id="map-search" placeholder="Buscar transporte o destino" /><button type="button" class="profile-button" data-open-view="home" aria-label="Mi Sierra Móvil"><span data-icon="user"></span></button></div><div class="filter-pills" aria-label="Tipo de transporte"><button type="button" class="map-filter selected" data-type="ALL">Todos <span id="count-all">12</span></button><button type="button" class="map-filter" data-type="TAXI">Taxis <span id="count-taxi">7</span></button><button type="button" class="map-filter" data-type="BUS">Autobuses <span id="count-bus">4</span></button><button type="button" class="map-filter" data-type="QRORIDE">Vans <span id="count-van">1</span></button></div></div>
+      <div class="map-actions"><button id="btn-geo" class="map-fab" type="button" aria-label="Detectar mi ubicación GPS" title="Mi ubicación"><span data-icon="crosshair"></span></button><button id="btn-map-overview" class="map-fab" type="button" aria-label="Ver toda la Sierra Gorda" title="Toda la Sierra"><span data-icon="mountain"></span></button><button id="btn-map-routes" class="map-fab" type="button" aria-label="Mostrar recorridos" aria-pressed="false" title="Mostrar recorridos"><span data-icon="layers"></span></button></div>
+      <div class="map-location"><span id="geo-status" class="badge">Jalpan de Serra · Vista de demostración</span><span id="map-results" class="sr-only" role="status"></span><div id="manual-geo-box" class="hidden"><label for="manual-location">Elige tu ubicación sin permiso GPS</label><select id="manual-location"><option value="21.2173,-99.4708">Jalpan de Serra — Plaza Principal</option><option value="21.21825,-99.47423">Jalpan — Crucero Xiris</option><option value="21.5469,-99.6889">Arroyo Seco — Jardín Principal</option><option value="21.1355,-99.6264">Pinal de Amoles — Centro</option></select></div></div>
+      <div id="map-detail" class="map-detail hidden" role="region" aria-label="Detalle del transporte"></div><div id="stands-list" class="sr-only"></div>
     </section>
-
-    <!-- VISTA CSR 2: RUTAS Y FICHA SSR HIDRATADA (C5) -->
-    <section id="view-rutas" class="view">
-      <div class="card">
-        <h2>Rutas y Horarios Sierra Gorda</h2>
-        <p class="muted">Consulta corridas regionales y abre su <strong>Ficha SSR hidratada</strong> para ver el detalle completo servido desde el backend.</p>
-      </div>
-      <div id="routes-list" class="grid"></div>
-    </section>
-
-    <!-- VISTA CSR 3: CHOFERES Y QRORIDE OFFLINE SYNC (C5 + C7 + C8) -->
     <section id="view-choferes" class="view">
-      <div class="card">
-        <h2>Solicitar Viaje Qroride / Reportar Unidad (Offline Sync)</h2>
-        <p class="muted">Si estás sin señal en carretera, tu solicitud se guarda en IndexedDB con clave única anti-duplicados y se envía al reconectar.</p>
-        <form id="ride-form">
-          <label for="ride-passenger">Tu nombre</label>
-          <input id="ride-passenger" type="text" required placeholder="Ej. María González" />
-
-          <label for="ride-origin">Origen</label>
-          <input id="ride-origin" type="text" required placeholder="Ej. Jalpan Centro / Crucero Xiris" />
-
-          <label for="ride-destination">Destino</label>
-          <input id="ride-destination" type="text" required placeholder="Ej. Pinal de Amoles / Querétaro" />
-
-          <label for="ride-notes">Notas adicionales</label>
-          <textarea id="ride-notes" rows="2" placeholder="Pasajeros, equipaje o referencia"></textarea>
-
-          <button class="btn btn-primary" type="submit">Enviar solicitud (con Background Sync)</button>
-        </form>
-        <p id="ride-form-msg" class="muted"></p>
-      </div>
-
-      <h3>Directorio de Choferes Verificados IQT</h3>
-      <div id="drivers-list" class="grid"></div>
+      <div class="page-heading"><h1>Encuentra a tu conductor</h1><p>Consulta conductores y sitios de la Sierra Gorda.</p><div class="directory-search"><span data-icon="search"></span><label class="sr-only" for="driver-search">Buscar por nombre, unidad o teléfono</label><input id="driver-search" placeholder="Nombre, unidad o teléfono" /></div></div>
+      <div class="section-label"><span>DIRECTORIO DE CHOFERES</span><button type="button" class="text-button" data-open-view="unidades">Ver sitios en el mapa <span data-icon="arrow"></span></button></div><div id="drivers-list" class="driver-grid"></div>
+      <article class="card ride-card"><h2>¿Compartimos el camino?</h2><p class="muted">Solicitud de viaje Qroride. Si pierdes la señal, la guardaremos en este dispositivo hasta que puedas enviarla.</p><form id="ride-form"><div class="form-grid"><div><label for="ride-passenger">Tu nombre</label><input id="ride-passenger" required maxlength="100" placeholder="Nombre del pasajero" /></div><div><label for="ride-origin">Origen</label><input id="ride-origin" required maxlength="200" placeholder="¿Desde dónde sales?" /></div><div><label for="ride-destination">Destino</label><input id="ride-destination" required maxlength="200" placeholder="¿A dónde vas?" /></div></div><label for="ride-notes">Notas adicionales</label><textarea id="ride-notes" rows="2" maxlength="1000" placeholder="Pasajeros, equipaje o referencia"></textarea><button class="btn btn-primary" type="submit">Guardar y enviar solicitud <span data-icon="arrow"></span></button></form><p id="ride-form-msg" class="muted" role="status"></p></article>
     </section>
+    <section id="view-rutas" class="view"><div class="page-heading"><h1>Horarios de Transporte</h1><p>Consulta salidas programadas en la Sierra Gorda y Huasteca.</p></div><div class="info-note"><span data-icon="info"></span><p>Los costos y la venta de pasajes son fijados por cada empresa. Estos horarios son una muestra académica; confirma tu viaje directamente con la transportista.</p></div><div class="section-label">ITINERARIOS DE DEMOSTRACIÓN</div><div id="routes-list" class="routes-grid"></div></section>
   </main>
-
-  <footer>
-    Sierra Móvil PWA · Proyecto Integrador Sierra Gorda de Querétaro · v1.0.0
-  </footer>
-
-  <script src="./db.js"></script>
-  <script src="./app.js"></script>
+  <nav class="nav-tabs" aria-label="Navegación principal"><button class="nav-tab" data-view="unidades" type="button"><span data-icon="map"></span><span>Mapa</span></button><button class="nav-tab" data-view="choferes" type="button"><span data-icon="users"></span><span>Choferes</span></button><button class="nav-tab" data-view="rutas" type="button"><span data-icon="sliders"></span><span>Horarios</span></button><button class="nav-tab active" data-view="home" type="button"><span data-icon="user"></span><span>Inicio</span></button></nav>
+  <footer>Sierra Móvil · Sierra Gorda de Querétaro · v1.2.0</footer>
+  <dialog id="driver-profile" aria-labelledby="profile-title"><button type="button" class="dialog-close" aria-label="Cerrar perfil">×</button><div id="profile-content"></div></dialog>
+  <script src="./config.js"></script><script src="./connection.js"></script><script src="./db.js"></script><script src="./vendor/leaflet/leaflet.js"></script><script src="./map.js"></script><script src="./app.js"></script>
 </body>
 </html>

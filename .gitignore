@@ -4,3 +4,11 @@ node_modules/
 *.log
 .DS_Store
 Thumbs.db
+data/
+tmp/
+test-results/
+*.sqlite*
+*.pem
+*.key
+.env.*
+!.env.example

@@ -29,8 +29,8 @@
       const tx = db.transaction(storeName, mode);
       const store = tx.objectStore(storeName);
       const result = fn(store);
-      tx.oncomplete = () => resolve(result?.result !== undefined ? result.result : result);
-      tx.onerror = () => reject(tx.error);
+      tx.oncomplete = () => { db.close(); resolve(result?.result !== undefined ? result.result : result); };
+      tx.onerror = tx.onabort = () => { db.close(); reject(tx.error); };
     });
   }
 
@@ -39,6 +39,7 @@
     return new Promise((resolve, reject) => {
       const tx = db.transaction(storeName, 'readonly');
       const req = tx.objectStore(storeName).getAll();
+      tx.oncomplete = () => db.close();
       req.onsuccess = () => resolve(req.result || []);
       req.onerror = () => reject(req.error);
     });
@@ -49,6 +50,7 @@
     return new Promise((resolve, reject) => {
       const tx = db.transaction(storeName, 'readonly');
       const req = tx.objectStore(storeName).get(key);
+      tx.oncomplete = () => db.close();
       req.onsuccess = () => resolve(req.result || null);
       req.onerror = () => reject(req.error);
     });
