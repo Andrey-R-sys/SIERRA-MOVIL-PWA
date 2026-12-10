@@ -1,0 +1,19 @@
+﻿Commit completo,Fecha y zona horaria,Autor,Descripción
+b9ba878cd4c084965b15eb9977102c8b7864541e,2026-12-09T13:45:11-06:00,JOSECRUZgg,"Fase 0: Inicialización de repositorio, dependencias y protección de claves"
+724fe04a9438c7e06ea49075b4edec094ff8d380,2026-12-09T13:45:11-06:00,JOSECRUZgg,"Fase 1: App Shell, paleta Sierra Gorda y estilos responsivos"
+daf15e12c9302b98a4be6a66d9053522de655681,2026-12-09T13:45:12-06:00,JOSECRUZgg,Fase 2: Manifiesto instalable standalone e íconos 192x192 y 512x512
+9976de914c7d5c80b45908f628e19ffdc33d453e,2026-12-09T13:45:12-06:00,JOSECRUZgg,Fase 3: Página de respaldo offline y manejo de desconexión
+b104a8b9685b9810c239cc230f6ee8bb51dc80ca,2026-12-09T13:45:12-06:00,JOSECRUZgg,"Fase 4: Splash, Home con botón de instalación y 3 vistas CSR de Sierra Móvil"
+0fb342e5b737a48193b064dc4fc074d48d96084b,2026-12-09T13:45:12-06:00,JOSECRUZgg,"Fase 5: Datos del dominio Sierra Móvil (bases de taxi, rutas y choferes IQT)"
+7968932039b44b3f12cbad666f898b72f1ada8cc,2026-12-09T13:45:12-06:00,JOSECRUZgg,Fase 6: Capa de persistencia offline en IndexedDB (sierra-movil-db)
+34a4d5702a3eba80958010448ce28abfae7f8507,2026-12-09T13:45:12-06:00,JOSECRUZgg,"Fase 7: Service Worker con Cache First, Network First y precaché App Shell"
+f5248fb28e3ca4831623308c738a26d6d0b1cd2a,2026-12-09T13:45:12-06:00,JOSECRUZgg,"Fase 8: Cliente SPA, preferencias en localStorage y cola Background Sync"
+f58263319dd890538bce485a5382460eabdfa61a,2026-12-09T13:45:13-06:00,JOSECRUZgg,Fase 9: Servidor Express con API de catálogo y Ficha SSR hidratada
+71eac5aa61785f89d697bc28bb2988f74fcc88f3,2026-12-09T13:45:13-06:00,JOSECRUZgg,"Fase 10: Configuración de despliegue en la nube para SSR, Sync y Push"
+02a5fc0e1e872c495691cf0cfc2319923db5635f,2026-12-09T13:45:13-06:00,JOSECRUZgg,Fase 11: Workflow de publicación automática en GitHub Pages
+0aa3de177b158e527fdeb5920f7faf7516066b07,2026-12-09T13:45:13-06:00,JOSECRUZgg,Fase 12: Pruebas automatizadas C1-C12 y verificación anti-fallas T01-T12
+63cfa1f2954add4e1ed0a0266d0e36db1b222a20,2026-12-09T13:45:23-06:00,JOSECRUZgg,Fase 13: Reporte final en Markdown y PDF con bitácora y casos de prueba
+50a51fd47a5b8d6f558d83d1ec96d6b09d1d2c78,2026-12-10T09:33:28-06:00,JOSECRUZgg,"fix: conservar Sierra Movil original y completar persistencia, offline y despliegue PWA"
+bfdb621c8e317e83d07d87c8037135568e762745,2026-12-10T09:35:02-06:00,JOSECRUZgg,"fix: esperar hidratacion y verificar mapa, filtros y perfiles originales"
+0257805f75af1d441a025c5bb641d9cc84522efa,2026-12-10T09:38:20-06:00,JOSECRUZgg,ci: actualizar acciones oficiales y separar construccion y publicacion de Pages
+c6f2eea5a185ce24ffc67af9ac5139c44799bd5b,2026-12-10T09:47:00-06:00,JOSECRUZgg,fix: proteger datos de Supabase y aclarar servicios pendientes en Pages

@@ -1,0 +1,184 @@
+{
+  "date": "2026-12-10T15:47:43.361Z",
+  "environment": "Playwright + Chromium; dos orígenes locales, frontend bajo /SIERRA-MOVIL/",
+  "cases": [
+    {
+      "id": "E01",
+      "title": "App shell y Home con backend en otro origen",
+      "status": "APROBADO"
+    },
+    {
+      "id": "E02",
+      "title": "Manifiesto, íconos y fondo coinciden; SW activo en subcarpeta",
+      "status": "APROBADO"
+    },
+    {
+      "id": "E03",
+      "title": "Favoritos IndexedDB y preferencia localStorage sobreviven a recarga",
+      "status": "APROBADO"
+    },
+    {
+      "id": "E04",
+      "title": "GPS denegado muestra alternativa manual funcional",
+      "status": "APROBADO"
+    },
+    {
+      "id": "E05",
+      "title": "GPS permitido calcula distancias con coordenadas emuladas",
+      "status": "APROBADO"
+    },
+    {
+      "id": "E06",
+      "title": "Recarga offline conserva vistas y catálogo",
+      "status": "APROBADO"
+    },
+    {
+      "id": "E07",
+      "title": "Solicitud offline se guarda y al reconectar se envía una sola vez",
+      "status": "APROBADO"
+    },
+    {
+      "id": "E08",
+      "title": "Network First guarda el catálogo de otro origen en caché",
+      "status": "APROBADO"
+    },
+    {
+      "id": "E09",
+      "title": "Actualización real del SW muestra aviso y cambia el controlador",
+      "status": "APROBADO"
+    },
+    {
+      "id": "E10",
+      "title": "Ficha SSR tiene contenido sin JavaScript y se hidrata con favoritos",
+      "status": "APROBADO"
+    },
+    {
+      "id": "E11",
+      "title": "Pantalla móvil sin desbordamiento horizontal",
+      "status": "APROBADO"
+    },
+    {
+      "id": "E13",
+      "title": "Mapa y directorio conservan los módulos del proyecto original",
+      "status": "APROBADO"
+    },
+    {
+      "id": "E12",
+      "title": "Evento push inyectado por DevTools muestra título y texto del proyecto",
+      "status": "APROBADO"
+    }
+  ],
+  "screenshots": [
+    "E00_splash.png",
+    "E01_home.png",
+    "E03_rutas.png",
+    "E04_persistencia.png",
+    "E05_gps_denegado.png",
+    "E06_gps_permitido_emulado.png",
+    "E07_offline.png",
+    "E08_cola_offline.png",
+    "E09_sincronizada.png",
+    "E10_actualizacion.png",
+    "E11_ssr_sin_javascript.png",
+    "E12_ssr_hidratada.png",
+    "E13_movil.png",
+    "E14_mapa_original.png",
+    "E15_directorio_original.png",
+    "E16_perfil_conductor.png"
+  ],
+  "limitations": [
+    "La geolocalización usa coordenadas emuladas, no GPS físico.",
+    "La instalación del sistema operativo y la entrega Push mediante proveedor real requieren validación manual.",
+    "La URL pública y PostgreSQL remoto requieren cuentas del equipo."
+  ],
+  "installation": {
+    "manifest": {
+      "name": "Sierra Móvil — Movilidad Sierra Gorda",
+      "short_name": "Sierra Móvil",
+      "description": "Aplicación Web Progresiva de movilidad, bases de taxi, rutas y directorio de choferes en la Sierra Gorda de Querétaro.",
+      "start_url": "./index.html",
+      "scope": "./",
+      "display": "standalone",
+      "orientation": "portrait-primary",
+      "theme_color": "#0f766e",
+      "background_color": "#f8fafc",
+      "lang": "es-MX",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "any maskable"
+        },
+        {
+          "src": "./icons/icon-512.png",
+          "sizes": "512x512",
+          "type": "image/png",
+          "purpose": "any maskable"
+        }
+      ]
+    },
+    "dimensions": [
+      [
+        192,
+        192
+      ],
+      [
+        512,
+        512
+      ]
+    ],
+    "background": "rgb(248, 250, 252)",
+    "splash": "rgb(248, 250, 252)",
+    "scope": "http://127.0.0.1:51950/SIERRA-MOVIL/",
+    "scriptURL": "http://127.0.0.1:51950/SIERRA-MOVIL/sw.js"
+  },
+  "installability": {
+    "installabilityErrors": []
+  },
+  "storage": {
+    "favorites": [
+      {
+        "id": "ruta-jalpan-qro",
+        "name": "Jalpan de Serra - Santiago de Querétaro (Por Pinal de Amoles)",
+        "kind": "route",
+        "savedAt": 1796917665549
+      }
+    ],
+    "catalogPresent": true,
+    "municipality": "Pinal de Amoles"
+  },
+  "sync": {
+    "total": 1
+  },
+  "caches": {
+    "sierra-static-v1.2.0": [
+      "http://127.0.0.1:51950/SIERRA-MOVIL/",
+      "http://127.0.0.1:51950/SIERRA-MOVIL/index.html",
+      "http://127.0.0.1:51950/SIERRA-MOVIL/offline.html",
+      "http://127.0.0.1:51950/SIERRA-MOVIL/styles.css",
+      "http://127.0.0.1:51950/SIERRA-MOVIL/db.js",
+      "http://127.0.0.1:51950/SIERRA-MOVIL/app.js",
+      "http://127.0.0.1:51950/SIERRA-MOVIL/config.js",
+      "http://127.0.0.1:51950/SIERRA-MOVIL/connection.js",
+      "http://127.0.0.1:51950/SIERRA-MOVIL/map.js",
+      "http://127.0.0.1:51950/SIERRA-MOVIL/vendor/leaflet/leaflet.js",
+      "http://127.0.0.1:51950/SIERRA-MOVIL/vendor/leaflet/leaflet.css",
+      "http://127.0.0.1:51950/SIERRA-MOVIL/manifest.webmanifest",
+      "http://127.0.0.1:51950/SIERRA-MOVIL/icons/icon-192.png",
+      "http://127.0.0.1:51950/SIERRA-MOVIL/icons/icon-512.png",
+      "http://127.0.0.1:51950/SIERRA-MOVIL/data/catalog.json"
+    ],
+    "sierra-data-v1.2.0": [
+      "http://127.0.0.1:51949/api/catalog"
+    ]
+  },
+  "push": [
+    {
+      "title": "Sierra Móvil — Aviso de Ruta",
+      "body": "Consulta tus horarios en Sierra Móvil."
+    }
+  ],
+  "pushMode": "Evento inyectado por DevTools; no es entrega real de un proveedor Push.",
+  "browserErrors": []
+}

@@ -1,0 +1,117 @@
+[
+  {
+    "file": "E00_splash.png",
+    "bytes": 10888,
+    "sha256": "c736b4e2d74b5ee53363e04944fb7539909ba6896e764c2d87a3bafc91a8ffd1"
+  },
+  {
+    "file": "E01_home.png",
+    "bytes": 71513,
+    "sha256": "e58a7ec5595464f85cc1120a268a745ff23c6ff90fa7f223f1cfbd7e596fb1a4"
+  },
+  {
+    "file": "E03_rutas.png",
+    "bytes": 67280,
+    "sha256": "7a5b060b2b3ec1e7a681dc80e2912ed18f36356fca7e3268ed8702cc5246ecda"
+  },
+  {
+    "file": "E04_persistencia.png",
+    "bytes": 71877,
+    "sha256": "c2a000203d9608c8d2f5d9546362f16a70c83217806efe44ca5dbf517fcfdd4b"
+  },
+  {
+    "file": "E05_gps_denegado.png",
+    "bytes": 300446,
+    "sha256": "5288dca548610425e25ba53a2fa105f21ead570026cd5fd06a092f88c6009846"
+  },
+  {
+    "file": "E06_gps_permitido_emulado.png",
+    "bytes": 302816,
+    "sha256": "cc035f1b997a59bc93985ddff8363aef07b23ae92d6af83369bf496d22cd6e27"
+  },
+  {
+    "file": "E07_offline.png",
+    "bytes": 70393,
+    "sha256": "63f288dba836b05bc14cd026c203d1dad9c59f7053fc8dcf18bb70cac877fac9"
+  },
+  {
+    "file": "E08_cola_offline.png",
+    "bytes": 43765,
+    "sha256": "ad51b40f40c8a0b73823103896f012f842cc69306e43f05dec083c4833b40604"
+  },
+  {
+    "file": "E09_sincronizada.png",
+    "bytes": 71877,
+    "sha256": "c2a000203d9608c8d2f5d9546362f16a70c83217806efe44ca5dbf517fcfdd4b"
+  },
+  {
+    "file": "E10_actualizacion.png",
+    "bytes": 68200,
+    "sha256": "c46a012319ffcc2ff884a22bc3a1a5f4e44dde30dd72e89fdbad63497025d93c"
+  },
+  {
+    "file": "E11_ssr_sin_javascript.png",
+    "bytes": 60210,
+    "sha256": "c01895af060904796f8640ae1467bbc34f712fcc6b2e38f4f7bfaa81cae80672"
+  },
+  {
+    "file": "E12_ssr_hidratada.png",
+    "bytes": 62215,
+    "sha256": "5dd978d4bf8f0995f51d08d4be3c24e5e9ecbc8c92c081ea204ec642ec984169"
+  },
+  {
+    "file": "E13_movil.png",
+    "bytes": 43366,
+    "sha256": "87cd7dd02c4f571bef9db3cb46e3adfe0429d8ca27a189f72bf2133538105b92"
+  },
+  {
+    "file": "E14_mapa_original.png",
+    "bytes": 116220,
+    "sha256": "bf9ad4e25c3d923761a41a61468cdd36ef8f40f8214396b530cbdf5d0ab55685"
+  },
+  {
+    "file": "E15_directorio_original.png",
+    "bytes": 41979,
+    "sha256": "4527937bdf7e7ac26215be3878b3152ab6ad0373f52db0c6b50c61d2ebc21c2e"
+  },
+  {
+    "file": "E16_perfil_conductor.png",
+    "bytes": 53880,
+    "sha256": "18b1e574b87a5ea9f2962d2b99afee9f16602a9635f140fd7de19a9bd35d65db"
+  },
+  {
+    "file": "E17_publicada.png",
+    "bytes": 71903,
+    "sha256": "7dcfaa13a5630834ff0cd9e202a8f851f8466ef5813ca7e88aaf69ed71419825"
+  },
+  {
+    "file": "E18_publicada_mapa.png",
+    "bytes": 140879,
+    "sha256": "9e4844088f69356799a1a1564d42b1b40e3f580f25a6cb69782f4e5b89c12410"
+  },
+  {
+    "file": "E19_publicada_offline.png",
+    "bytes": 170539,
+    "sha256": "825e07c2f06caaaa7cc8a3f6a25ea399de8cc7ed6401e1d956e4bae57bf99bd8"
+  },
+  {
+    "file": "ficha_ssr_original.html",
+    "bytes": 302364,
+    "sha256": "5c66d1b73c5c2dca2f9ca98069d396e4eb52fc328c0c002c4ead1fbe8de483ac"
+  },
+  {
+    "file": "pruebas_servidor.txt",
+    "bytes": 1053,
+    "sha256": "d3f3431c4bc44d6e9807e8657c9bbfc0625add787b793e8661b736313e70375e"
+  },
+  {
+    "file": "verificacion_navegador.json",
+    "bytes": 5476,
+    "sha256": "16bea81d6097f4f430199fe8f14f11956aba5dd6d957993f9a3c8612a53f4f33"
+  },
+  {
+    "file": "verificacion_publicada.json",
+    "bytes": 343,
+    "sha256": "ce4e7a72cbd30f74ee6dbebe61bca51d7a380dc784e17b69be3433c167b9e2ab"
+  }
+]

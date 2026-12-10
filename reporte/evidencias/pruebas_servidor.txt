@@ -1,0 +1,18 @@
+✔ C8/C10: solicitudes, suscripciones y VAPID sobreviven al reinicio del proceso (192.8405ms)
+✔ C8: veinte reintentos concurrentes producen un solo registro (69.9878ms)
+✔ C8: campos inválidos son rechazados y el listado no expone datos personales (23.6809ms)
+✔ C10: suscripciones inválidas y envíos sin destinatario se rechazan (13.579ms)
+✔ C10: entrega controlada conserva suscripciones ante fallo temporal y elimina solo las expiradas (14.1705ms)
+✔ C5: ficha SSR válida sin ejecutar JavaScript y 404 para rutas inexistentes (18.1937ms)
+✔ C8 PostgreSQL: deduplicación persistente, concurrencia y esquema privado (662.5644ms)
+✔ C2: Manifiesto instalable válido y color de Splash igual al fondo (4.6638ms)
+✔ C3, C4, C8, C9, C10: Service Worker incluye caché, sync, actualización y push (0.8443ms)
+✔ C5, C8, C10: Servidor SSR hidratado, Background Sync sin duplicados y Push VAPID (167.2552ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1568.3089
