@@ -24,7 +24,6 @@
     button.addEventListener('click', () => {
       const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
       paint(theme);
-      status.hidden = false;
       try {
         localStorage.setItem(storageKey, theme);
         status.textContent = 'Preferencia guardada en este navegador.';

@@ -20,8 +20,7 @@ from pypdf import PdfReader, PdfWriter
 
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'reporte'
-SOURCE=Path(r'C:\Users\JOSEC\Desktop\PORTADA.docx')
-if not SOURCE.exists(): SOURCE=OUT/'PORTADA_SIERRA_MOVIL.docx'
+SOURCE=OUT/'PORTADA_SIERRA_MOVIL.docx'
 W='http://schemas.openxmlformats.org/wordprocessingml/2006/main'
 ns={'w':W}
 students=['Oliver Edson Montes Rodríguez','José Cruz Ramírez Fortanel','Andrey Romero Rivera']
@@ -54,7 +53,8 @@ with ZipFile(BytesIO(SOURCE.read_bytes())) as original:
                 size=props.find(qn('w:sz'))
                 if size is None:size=etree.SubElement(props,qn('w:sz'))
                 size.set(qn('w:val'),'25')
-    cover=OUT/'PORTADA_SIERRA_MOVIL.docx'
+    cover=ROOT/'tmp/portada/portada-reporte.docx'
+    cover.parent.mkdir(parents=True,exist_ok=True)
     with ZipFile(cover,'w') as target:
         for entry in original.infolist():
             target.writestr(deepcopy(entry),etree.tostring(root,xml_declaration=True,encoding='UTF-8',standalone=True) if entry.filename=='word/document.xml' else original.read(entry.filename))

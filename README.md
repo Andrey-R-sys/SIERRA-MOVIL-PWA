@@ -5,7 +5,7 @@ Versión web del proyecto Sierra Móvil para consultar el mapa de transporte, el
 - Repositorio: https://github.com/JOSECRUZgg/SIERRA-MOVIL-PWA
 - Frontend: https://josecruzgg.github.io/SIERRA-MOVIL-PWA/
 - Rama de entrega: `codex/pwa-entrega`.
-- Servidor público de SSR, Sync y Push: pendiente de conectar la cuenta gratuita de Render y la base de datos Supabase del equipo.
+- Servidor público de SSR, Sync y Push: el Blueprint prepara el servicio y PostgreSQL privado. Consultar el estado de verificación en el reporte corregido.
 
 El catálogo procede de `src/data/mockTransportData.ts` del proyecto original. Es una instantánea académica, no disponibilidad en vivo ni horarios confirmados por las transportistas. La PWA incorpora los tres módulos públicos; la administración de usuarios de la app nativa queda fuera del alcance de esta entrega.
 
@@ -44,20 +44,22 @@ Las pruebas de push del navegador inyectan un evento mediante DevTools; la entre
 - [Reporte final en PDF](reporte/REPORTE_FINAL_PWA_SIERRA_MOVIL.pdf).
 - [Reporte editable en Word con la portada indicada](reporte/REPORTE_FINAL_PWA_SIERRA_MOVIL.docx).
 - [Reporte editable en Markdown](reporte/REPORTE_FINAL_PWA_SIERRA_MOVIL.md).
-- [Publicación gratuita con Render y Supabase](reporte/DESPLIEGUE_GRATUITO.md).
+- [Publicación con Render y PostgreSQL](reporte/DESPLIEGUE_GRATUITO.md).
+- [Lista antifallas oficial T01–T12](reporte/lista-antifallas-oficial.md).
+- [Validación real de push en el dispositivo](reporte/prueba-publica-push.md).
 - [Guion para la demostración de diez minutos](reporte/GUION_DEMOSTRACION_10_MINUTOS.md).
 - [Bitácora de commits](reporte/BITACORA_COMMITS.csv).
 - [Matriz de correspondencia para el comentario privado](reporte/TABLA_PARA_AUTORIZACION.md).
 
 ## Comportamiento PWA
 
-El shell y las bibliotecas están alojados localmente y usan Cache First. El catálogo de la API usa Network First con respaldo en caché e IndexedDB. Los favoritos y la cola se conservan en IndexedDB; municipio y última pestaña, en localStorage. La sincronización reintenta sin cambiar la clave de idempotencia. El servidor impide duplicados mediante una clave primaria y PostgreSQL conserva la deduplicación entre reinicios.
+El shell y las bibliotecas están alojados localmente y usan Cache First. El catálogo de la API usa Network First con respaldo en caché e IndexedDB. Los favoritos y la cola se conservan en IndexedDB; municipio, última pestaña y tema, en localStorage. La sincronización reintenta sin cambiar la clave de idempotencia. El servidor impide duplicados mediante una clave primaria y PostgreSQL conserva la deduplicación entre reinicios.
 
 Sin conexión permanecen disponibles los módulos y las geometrías locales del mapa. Las teselas de OpenStreetMap y las fotografías externas requieren red y no se descargan masivamente; las fotografías tienen un respaldo con iniciales.
 
 ## Seguridad de la configuración
 
-Solo `PWA_API_BASE_URL`, una URL pública, se incorpora a `public/config.js`. La cadena de conexión PostgreSQL y la clave privada VAPID se guardan como variables del servidor; nunca deben copiarse al frontend ni a documentos. En Supabase, los datos del servidor se almacenan en el esquema privado `sierra_pwa`, con RLS activado y sin publicarlo en la API de datos.
+Solo `PWA_API_BASE_URL`, una URL pública, se incorpora a `public/config.js`. La conexión PostgreSQL y la clave privada VAPID permanecen en el servidor. Si no se proporciona un par VAPID, se genera y conserva en el almacén privado. En Supabase, los datos del servidor se almacenan en el esquema privado `sierra_pwa`, con RLS activado y sin publicarlo en la API de datos.
 
 La ficha SSR devuelve HTML antes de ejecutar JavaScript y habilita favoritos después de hidratarse. Al alojarse en otro origen, sus favoritos pertenecen al almacenamiento de ese origen; los del frontend Pages se guardan de forma independiente.
 

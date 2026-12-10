@@ -17,3 +17,5 @@ f58263319dd890538bce485a5382460eabdfa61a,2026-12-09T13:45:13-06:00,JOSECRUZgg,Fa
 bfdb621c8e317e83d07d87c8037135568e762745,2026-12-10T09:35:02-06:00,JOSECRUZgg,"fix: esperar hidratacion y verificar mapa, filtros y perfiles originales"
 0257805f75af1d441a025c5bb641d9cc84522efa,2026-12-10T09:38:20-06:00,JOSECRUZgg,ci: actualizar acciones oficiales y separar construccion y publicacion de Pages
 c6f2eea5a185ce24ffc67af9ac5139c44799bd5b,2026-12-10T09:47:00-06:00,JOSECRUZgg,fix: proteger datos de Supabase y aclarar servicios pendientes en Pages
+ff7cc6347d4f2a91706b1d21d5d4a0aa717dbdec,2026-12-10T10:29:23-06:00,JOSECRUZgg,"docs: completar reporte PWA con portada del equipo, 19 evidencias y bitacora real"
+c39be48bf8b6f09d964d9d48fcd12dc5b06aaa7e,2026-12-10T14:23:46-06:00,Codex,fix: preparar backend HTTPS y resolver fallas de actualizacion y tema

@@ -1,0 +1,57 @@
+{
+  "fecha": "2026-12-10T21:41:58.755Z",
+  "origen": "http://127.0.0.1:54992",
+  "modo": "Playwright con msedge sin interfaz visible, servidor local y SQLite en memoria",
+  "T03": "APROBADO",
+  "T04": "APROBADO",
+  "T05": "APROBADO",
+  "T06": "APROBADO",
+  "T09": "APROBADO",
+  "detalles": {
+    "T03": {
+      "endpoint": "/api/catalog",
+      "ruta": "ruta-jalpan-qro",
+      "original": "08:17",
+      "cambioEnRed": "09:43",
+      "nuevaCopiaOffline": "09:43"
+    },
+    "T04": {
+      "ruta": "/ficha/ruta-jalpan-qro",
+      "primeraVisita": 200,
+      "controlServiceWorker": true,
+      "favoritoTrasRecargarOffline": true,
+      "errores": []
+    },
+    "T05": {
+      "solicitud": "/styles.css",
+      "status": 200,
+      "red": true,
+      "radioCalculadoDeTarjeta": "22px"
+    },
+    "T06": {
+      "primeraSesionSinRecargaPrevia": true,
+      "avisoVisible": true,
+      "recargaTrasAceptar": true,
+      "cacheNuevo": "sierra-static-v1.2.1-ensayo"
+    },
+    "T09": {
+      "teclado": "Espacio",
+      "trasCerrarYReabrir": {
+        "atributo": "dark",
+        "localStorage": "dark",
+        "fondoInicio": "rgb(15, 23, 42)",
+        "fondoSplash": "rgb(248, 250, 252)",
+        "controlPulsado": "true"
+      },
+      "trasRecargarOffline": "dark",
+      "retornoAClaroOffline": {
+        "atributo": "light",
+        "localStorage": "light",
+        "fondoInicio": "rgb(248, 250, 252)",
+        "fondoSplash": "rgb(248, 250, 252)",
+        "controlPulsado": "false"
+      },
+      "captura": "E20_tema_persistente.png"
+    }
+  }
+}

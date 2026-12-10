@@ -68,4 +68,5 @@ html[data-theme=dark] {
 [data-theme=dark] .splash-screen > span { color: #64748b; }
 [data-theme=dark] .splash-mark { background: #e5f3f1; color: #0f766e; }
 
-#theme-status { margin: 10px 0 0; }
+#theme-status { margin: 0; }
+#theme-status:not(:empty) { margin-top: 10px; }

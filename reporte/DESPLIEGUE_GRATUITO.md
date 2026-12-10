@@ -1,67 +1,20 @@
-# Publicación gratuita de Sierra Móvil
+# Publicación de Sierra Móvil
 
-El frontend y el servidor son dos servicios distintos. GitHub Pages publica los archivos estáticos; Render ejecuta Express para SSR, sincronización y push. La base de datos Supabase del equipo conserva las solicitudes y suscripciones cuando Render reinicia. Seleccionar únicamente los planes Free y no activar complementos de pago.
+GitHub Pages sirve el frontend en <https://josecruzgg.github.io/SIERRA-MOVIL-PWA/>. El servicio Express en otro origen ejecuta la ficha SSR, la sincronización de solicitudes y el envío Web Push. El [Blueprint de Render](../render.yaml) instala Express y enlaza un PostgreSQL administrado por red privada. La alternativa es conectar el servicio a un proyecto Supabase ya autorizado por el equipo.
 
-## 1 Preparar Supabase
+## Render y base de datos
 
-1. Abrir el proyecto existente y seleccionar **Connect**.
-2. Copiar la cadena PostgreSQL del pooler para conexiones IPv4. Se puede usar Transaction pooler; el servidor no depende de sentencias preparadas con nombre.
-3. Sustituir la contraseña en el panel privado de Render, no en archivos públicos ni en este documento. Mantener la configuración TLS indicada por Supabase, normalmente `sslmode=require`.
-4. La cuenta PostgreSQL debe poder crear el esquema `sierra_pwa`. El servidor crea automáticamente su tabla y activa Row Level Security. No añadir ese esquema a los esquemas expuestos por la API de Supabase.
+1. Conectar el repositorio `JOSECRUZgg/SIERRA-MOVIL-PWA` como un Blueprint en Render y usar la rama `codex/pwa-entrega`. Revisar que **web** y **Postgres** estén configurados en `free` antes de aplicar.
+2. Cuando el servicio esté activo, abrir `https://<servidor>/api/health`. Debe devolver HTTP 200 y `storage: postgresql`. Abrir también `/ficha/ruta-jalpan-qro` directamente. Se debe ver el contenido inicial y cargar `/styles.css` desde el servidor.
+3. Render inyecta `DATABASE_URL` desde la conexión privada de PostgreSQL. El servidor genera un par VAPID estable en esa base. `PWA_TEST_TOKEN` se genera como variable protegida. Solo se expone la clave pública VAPID. Para usar Supabase, configurar `DATABASE_URL` del pooler en el servidor y retirar la referencia al Postgres administrado de ese Blueprint antes de crearlo. Conservar las claves VAPID al cambiar de proveedor si se deben mantener las suscripciones.
 
-La URL del proyecto y una clave pública `anon` no sustituyen la cadena PostgreSQL. No utilizar una clave `service_role` en el navegador.
+En Render, el servicio gratuito puede tardar en responder después de estar inactivo. El PostgreSQL administrado gratuito vence a los 30 días. Para conservar el despliegue después de la evaluación, usar la base Supabase del equipo u otro almacenamiento persistente ya disponible.
 
-## 2 Preparar las claves Push
+## Enlace con GitHub Pages
 
-En una terminal local dentro de la PWA:
+1. Crear o actualizar `PWA_API_BASE_URL` en Settings → Secrets and variables → Actions → Variables con el origen público exacto del servidor. Incluir `https://` y dejar la ruta vacía.
+2. Ejecutar el workflow **Publicar Sierra Móvil PWA** para `codex/pwa-entrega`. Tras el despliegue, abrir `config.js` en la URL de Pages y confirmar el origen publicado.
+3. Ejecutar `node tests/verify-public-deployment.mjs --frontend https://josecruzgg.github.io/SIERRA-MOVIL-PWA/ --backend https://<servidor>`. Para la prueba aislada de deduplicación añadir `--isolated-sync` y pasar `PWA_TEST_TOKEN` por una variable de entorno protegida. El modo predeterminado consulta únicamente recursos públicos.
+4. Ejecutar el procedimiento de [recepción push en dispositivo](prueba-publica-push.md) y la [lista antifallas](lista-antifallas-oficial.md) usando la versión pública. Registrar fecha, navegador, URL y resultados. La contestación HTTP del proveedor Push y la notificación visible son evidencias distintas.
 
-```powershell
-npx web-push generate-vapid-keys --json
-```
-
-Copiar `publicKey` a `VAPID_PUBLIC_KEY` y `privateKey` a `VAPID_PRIVATE_KEY` en las variables privadas de Render. Conservar el mismo par entre despliegues. No pegar el resultado en GitHub, capturas o reportes.
-
-## 3 Crear el servidor en Render Free
-
-1. Iniciar sesión en https://dashboard.render.com/ y crear un **Web Service** desde el repositorio `JOSECRUZgg/SIERRA-MOVIL-PWA`.
-2. Elegir la rama `codex/pwa-entrega`, runtime Node y plan **Free**. Directorio raíz: vacío.
-3. Build Command: `npm ci --omit=dev`. Start Command: `npm start`. Health Check: `/api/health`.
-4. Añadir las variables de la tabla. Render asigna `PORT`; no es necesario fijarlo.
-
-| Variable | Valor o procedencia |
-| --- | --- |
-| NODE_ENV | production |
-| NODE_VERSION | 24.15.0 |
-| DATABASE_URL | Cadena PostgreSQL privada del pooler de Supabase |
-| VAPID_PUBLIC_KEY | Clave pública generada localmente |
-| VAPID_PRIVATE_KEY | Clave privada generada localmente |
-| VAPID_SUBJECT | Un correo de contacto real del equipo con prefijo mailto: |
-| CORS_ORIGIN | https://josecruzgg.github.io |
-| PUBLIC_APP_URL | https://josecruzgg.github.io/SIERRA-MOVIL-PWA/ |
-
-La configuración `render.yaml` contiene el mismo despliegue Free. No incluye disco de pago. En producción el servidor se niega a arrancar si falta PostgreSQL o alguna clave VAPID, para evitar una demostración que pierda datos silenciosamente.
-
-## 4 Conectar GitHub Pages con el servidor
-
-1. Copiar el origen HTTPS asignado por Render, sin barra final ni ruta.
-2. En el repositorio GitHub abrir **Settings → Secrets and variables → Actions → Variables**.
-3. Crear la variable pública `PWA_API_BASE_URL` con ese origen. No es un secreto ni lleva contraseñas.
-4. Ejecutar de nuevo el workflow **Publicar Sierra Móvil PWA** desde Actions.
-5. Abrir el frontend y aceptar la actualización del service worker cuando aparezca el aviso.
-
-Las llamadas API y los enlaces de las fichas usan esa URL. El service worker también la carga para sincronizar cuando no está abierta la página. Mientras no se configure, Pages permite consultar el catálogo y guardar solicitudes; mantiene deshabilitados los enlaces y alertas que necesitan servidor.
-
-## 5 Cerrar las verificaciones pendientes
-
-- Abrir `/api/health` en Render: debe devolver `ok: true`, versión 1.2.0 y `storage: postgresql`.
-- Abrir una ficha desde Horarios y guardar un favorito. Comprobar el contenido inicial con JavaScript deshabilitado y la interacción al habilitarlo.
-- Guardar una solicitud sin conexión; reconectar y comprobar un solo registro en `sierra_pwa.store`.
-- Reiniciar Render y reenviar el mismo identificador: debe deduplicarlo.
-- Activar alertas desde un navegador compatible y usar **Probar alerta Push**. Guardar la notificación real con título y texto de Sierra Móvil.
-- Instalar desde un navegador normal y documentar el modo standalone. El modo privado no es válido para esta prueba.
-- Probar GPS en un teléfono real y repetir con el permiso denegado.
-- Añadir URL del servidor, fecha, dispositivo y resultados al reporte. No marcar estos pasos como aprobados sin ejecutarlos.
-
-Render Free puede suspenderse por inactividad y su primer arranque puede tardar. Abrir el servidor antes de la exposición. Supabase Free puede pausar proyectos poco activos; revisar el panel antes de presentar. Estas limitaciones no se solucionan guardando SQLite en el disco efímero de Render.
-
-Fuentes: https://render.com/docs/free y https://supabase.com/docs/guides/database/connecting-to-postgres y https://supabase.com/docs/guides/platform/free-project-pausing.
+Referencias: [Blueprint de Render](https://render.com/docs/blueprint-spec), [límites del plan gratuito](https://render.com/docs/free), [base de datos de Supabase](https://supabase.com/docs/guides/database/connecting-to-postgres) y [publicación de GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).

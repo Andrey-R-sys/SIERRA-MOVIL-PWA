@@ -95,9 +95,19 @@
     "sha256": "825e07c2f06caaaa7cc8a3f6a25ea399de8cc7ed6401e1d956e4bae57bf99bd8"
   },
   {
+    "file": "E20_tema_persistente.png",
+    "bytes": 10211,
+    "sha256": "4c9c94e87aa2212bf1b6a28106eabdc2bcbfa7849cfe0d64a3d8436a24e71e7e"
+  },
+  {
     "file": "ficha_ssr_original.html",
     "bytes": 302364,
     "sha256": "5c66d1b73c5c2dca2f9ca98069d396e4eb52fc328c0c002c4ead1fbe8de483ac"
+  },
+  {
+    "file": "pruebas_backend_revision.txt",
+    "bytes": 1145,
+    "sha256": "c0f2ab398a8ac03e706395767575c94ee72243382979bf455c6931c12c1228f4"
   },
   {
     "file": "pruebas_servidor.txt",
@@ -105,13 +115,18 @@
     "sha256": "d3f3431c4bc44d6e9807e8657c9bbfc0625add787b793e8661b736313e70375e"
   },
   {
+    "file": "verificacion_correcciones.json",
+    "bytes": 1549,
+    "sha256": "cc5c78d573fecd06639d037794dd7a976f8d9f9ca664b08423260d3592004e48"
+  },
+  {
     "file": "verificacion_navegador.json",
-    "bytes": 5476,
-    "sha256": "16bea81d6097f4f430199fe8f14f11956aba5dd6d957993f9a3c8612a53f4f33"
+    "bytes": 5659,
+    "sha256": "caa0fd68977b139787bc4050dd7a44f64a51ea2b2fed3b175f368d8d180a55e6"
   },
   {
     "file": "verificacion_publicada.json",
-    "bytes": 343,
-    "sha256": "ce4e7a72cbd30f74ee6dbebe61bca51d7a380dc784e17b69be3433c167b9e2ab"
+    "bytes": 352,
+    "sha256": "7aef17df8cfe5824114899959e0aff8e5459190dbad2039011f6f4af9c90f5c7"
   }
 ]
