@@ -94,7 +94,7 @@ export async function createApp(options = {}) {
       <ul>${route.stops.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}</ul>
       <p class="muted">${escapeHtml(route.notes)}</p>
       <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:1rem;">
-        <button id="hydrate-fav" class="btn btn-primary" type="button">Guardar en favoritos (IndexedDB)</button>
+        <button id="hydrate-fav" class="btn btn-primary" type="button" disabled>Preparando favoritos...</button>
         <span id="hydrate-status" class="muted"></span>
       </div>
     </article>
@@ -118,6 +118,7 @@ export async function createApp(options = {}) {
         syncLabel();
         status.textContent = isFav ? 'Ficha hidratada y guardada offline.' : 'Eliminada de favoritos.';
       });
+      btn.disabled = false;
     })();
   </script>
 </body>
